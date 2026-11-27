@@ -229,6 +229,17 @@ export function* impersonateUser(id) {
   window.location.reload();
 }
 
+export function* resetUserTwoFactor(id) {
+  let user;
+  try {
+    ({ item: user } = yield call(request, api.resetUserTwoFactor, id));
+  } catch (error) {
+    return;
+  }
+
+  yield call(handleUserUpdate, user);
+}
+
 export function* exitImpersonation() {
   const accessToken = yield call(getImpersonationAccessToken);
   const currentAccessToken = yield call(getAccessToken);
@@ -371,6 +382,7 @@ export default {
   updateUserAvatar,
   updateCurrentUserAvatar,
   impersonateUser,
+  resetUserTwoFactor,
   exitImpersonation,
   deleteUser,
   handleUserDelete,

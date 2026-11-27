@@ -28,6 +28,7 @@ const mapDispatchToProps = (dispatch) =>
       onPasswordUpdate: entryActions.updateUserPassword,
       onPasswordUpdateMessageDismiss: entryActions.clearUserPasswordUpdateError,
       onImpersonate: entryActions.impersonateUser,
+      onTwoFactorReset: entryActions.resetUserTwoFactor,
       onDelete: entryActions.deleteUser,
       onGroupCreate: entryActions.createGroup,
       onClose: entryActions.closeModal,

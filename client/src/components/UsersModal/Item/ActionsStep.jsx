@@ -21,6 +21,7 @@ const StepTypes = {
   EDIT_EMAIL: 'EDIT_EMAIL',
   EDIT_PASSWORD: 'EDIT_PASSWORD',
   EDIT_GROUP: 'EDIT_GROUP',
+  RESET_TWO_FACTOR: 'RESET_TWO_FACTOR',
   DELETE: 'DELETE',
 };
 
@@ -35,6 +36,7 @@ const ActionsStep = React.memo(
     onPasswordUpdate,
     onPasswordUpdateMessageDismiss,
     onImpersonate,
+    onTwoFactorReset,
     onDelete,
     onClose,
   }) => {
@@ -60,6 +62,15 @@ const ActionsStep = React.memo(
     const handleDeleteClick = useCallback(() => {
       openStep(StepTypes.DELETE);
     }, [openStep]);
+
+    const handleResetTwoFactorClick = useCallback(() => {
+      openStep(StepTypes.RESET_TWO_FACTOR);
+    }, [openStep]);
+
+    const handleTwoFactorResetConfirm = useCallback(() => {
+      onTwoFactorReset();
+      onClose();
+    }, [onTwoFactorReset, onClose]);
 
     const handleEditGroupClick = useCallback(() => {
       openStep(StepTypes.EDIT_GROUP);
@@ -129,6 +140,16 @@ const ActionsStep = React.memo(
               onBack={handleBack}
             />
           );
+        case StepTypes.RESET_TWO_FACTOR:
+          return (
+            <DeleteStep
+              title="action.resetTwoFactor"
+              content="common.areYouSureYouWantToResetTwoFactor"
+              buttonContent="action.resetTwoFactor"
+              onConfirm={handleTwoFactorResetConfirm}
+              onBack={handleBack}
+            />
+          );
         case StepTypes.DELETE:
           return (
             <DeleteStep
@@ -189,6 +210,13 @@ const ActionsStep = React.memo(
                 </Menu.Item>
               </>
             )}
+            {user.twoFactorMethod && (
+              <Menu.Item className={styles.menuItem} onClick={handleResetTwoFactorClick}>
+                {t('action.resetTwoFactor', {
+                  context: 'title',
+                })}
+              </Menu.Item>
+            )}
             {!user.isDeletionLocked && (
               <Menu.Item className={styles.menuItem} onClick={handleDeleteClick}>
                 {t('action.deleteUser', {
@@ -213,6 +241,7 @@ ActionsStep.propTypes = {
   onPasswordUpdate: PropTypes.func.isRequired,
   onPasswordUpdateMessageDismiss: PropTypes.func.isRequired,
   onImpersonate: PropTypes.func.isRequired,
+  onTwoFactorReset: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired,
 };

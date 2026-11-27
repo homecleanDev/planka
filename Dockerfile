@@ -11,8 +11,8 @@ COPY server/package.json server/package-lock.json ./
 RUN mkdir logs
 RUN mkdir .tmp
 
-RUN npm install npm@latest --global \
-  && npm install pnpm --global \
+RUN npm install npm@10 --global \
+  && npm install pnpm@10 --global \
   && pnpm import \
   && pnpm install --prod \
   && npm rebuild bcrypt
@@ -24,8 +24,8 @@ WORKDIR /app
 
 COPY client/package.json client/package-lock.json ./
 
-RUN npm install npm@latest --global \
-  && npm install pnpm --global \
+RUN npm install npm@10 --global \
+  && npm install pnpm@10 --global \
   && pnpm import \
   && pnpm install --prod \
   && npm rebuild bcrypt

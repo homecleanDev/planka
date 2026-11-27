@@ -52,9 +52,57 @@ const clearAuthenticateError = () => ({
   payload: {},
 });
 
+const requireTwoFactorChallenge = (token, method) => ({
+  type: ActionTypes.TWO_FACTOR_CHALLENGE_REQUIRE,
+  payload: {
+    token,
+    method,
+  },
+});
+
+const verifyTwoFactorChallenge = (code) => ({
+  type: ActionTypes.TWO_FACTOR_CHALLENGE_VERIFY,
+  payload: {
+    code,
+  },
+});
+
+verifyTwoFactorChallenge.failure = (error) => ({
+  type: ActionTypes.TWO_FACTOR_CHALLENGE_VERIFY__FAILURE,
+  payload: {
+    error,
+  },
+});
+
+const resendTwoFactorChallengeCode = () => ({
+  type: ActionTypes.TWO_FACTOR_CHALLENGE_CODE_RESEND,
+  payload: {},
+});
+
+resendTwoFactorChallengeCode.success = () => ({
+  type: ActionTypes.TWO_FACTOR_CHALLENGE_CODE_RESEND__SUCCESS,
+  payload: {},
+});
+
+resendTwoFactorChallengeCode.failure = (error) => ({
+  type: ActionTypes.TWO_FACTOR_CHALLENGE_CODE_RESEND__FAILURE,
+  payload: {
+    error,
+  },
+});
+
+const cancelTwoFactorChallenge = () => ({
+  type: ActionTypes.TWO_FACTOR_CHALLENGE_CANCEL,
+  payload: {},
+});
+
 export default {
   initializeLogin,
   authenticate,
   authenticateUsingOidc,
   clearAuthenticateError,
+  requireTwoFactorChallenge,
+  verifyTwoFactorChallenge,
+  resendTwoFactorChallengeCode,
+  cancelTwoFactorChallenge,
 };

@@ -64,6 +64,9 @@ export default function* usersWatchers() {
     takeEvery(EntryActionTypes.USER_IMPERSONATE, ({ payload: { id } }) =>
       services.impersonateUser(id),
     ),
+    takeEvery(EntryActionTypes.USER_TWO_FACTOR_RESET, ({ payload: { id } }) =>
+      services.resetUserTwoFactor(id),
+    ),
     takeEvery(EntryActionTypes.IMPERSONATION_EXIT, () => services.exitImpersonation()),
     takeEvery(EntryActionTypes.USER_DELETE, ({ payload: { id } }) => services.deleteUser(id)),
     takeEvery(EntryActionTypes.USER_DELETE_HANDLE, ({ payload: { user } }) =>

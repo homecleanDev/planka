@@ -10,7 +10,16 @@ const mapStateToProps = (state) => {
 
   const {
     ui: {
-      authenticateForm: { data: defaultData, isSubmitting, isSubmittingUsingOidc, error },
+      authenticateForm: {
+        data: defaultData,
+        isSubmitting,
+        isSubmittingUsingOidc,
+        error,
+        twoFactor,
+        isTwoFactorSubmitting,
+        isTwoFactorCodeResending,
+        isTwoFactorCodeResent,
+      },
     },
   } = state;
 
@@ -21,6 +30,10 @@ const mapStateToProps = (state) => {
     error,
     withOidc: !!oidcConfig,
     isOidcEnforced: !!oidcConfig && oidcConfig.isEnforced,
+    twoFactor,
+    isTwoFactorSubmitting,
+    isTwoFactorCodeResending,
+    isTwoFactorCodeResent,
   };
 };
 
@@ -29,6 +42,9 @@ const mapDispatchToProps = (dispatch) =>
     {
       onAuthenticate: entryActions.authenticate,
       onAuthenticateUsingOidc: entryActions.authenticateUsingOidc,
+      onTwoFactorVerify: entryActions.verifyTwoFactorChallenge,
+      onTwoFactorCodeResend: entryActions.resendTwoFactorChallengeCode,
+      onTwoFactorCancel: entryActions.cancelTwoFactorChallenge,
       onMessageDismiss: entryActions.clearAuthenticateError,
     },
     dispatch,

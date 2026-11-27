@@ -44,6 +44,7 @@ export default class extends BaseModel {
     language: attr(),
     subscribeToOwnCards: attr(),
     isAdmin: attr(),
+    twoFactorMethod: attr(),
     isLocked: attr(),
     isRoleLocked: attr(),
     isUsernameLocked: attr(),

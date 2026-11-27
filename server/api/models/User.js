@@ -72,6 +72,50 @@ module.exports = {
       type: 'ref',
       columnName: 'password_changed_at',
     },
+    twoFactorMethod: {
+      type: 'string',
+      isIn: ['email', 'totp'],
+      allowNull: true,
+      columnName: 'two_factor_method',
+    },
+    twoFactorSecret: {
+      type: 'string',
+      allowNull: true,
+      columnName: 'two_factor_secret',
+    },
+    twoFactorPendingSecret: {
+      type: 'string',
+      allowNull: true,
+      columnName: 'two_factor_pending_secret',
+    },
+    twoFactorLastUsedStep: {
+      type: 'number',
+      allowNull: true,
+      columnName: 'two_factor_last_used_step',
+    },
+    twoFactorCodeHash: {
+      type: 'string',
+      allowNull: true,
+      columnName: 'two_factor_code_hash',
+    },
+    twoFactorCodeExpiresAt: {
+      type: 'ref',
+      columnName: 'two_factor_code_expires_at',
+    },
+    twoFactorCodeSentAt: {
+      type: 'ref',
+      columnName: 'two_factor_code_sent_at',
+    },
+    twoFactorChallengeId: {
+      type: 'string',
+      allowNull: true,
+      columnName: 'two_factor_challenge_id',
+    },
+    twoFactorFailedAttempts: {
+      type: 'number',
+      defaultsTo: 0,
+      columnName: 'two_factor_failed_attempts',
+    },
 
     //  ╔═╗╔╦╗╔╗ ╔═╗╔╦╗╔═╗
     //  ║╣ ║║║╠╩╗║╣  ║║╚═╗
@@ -120,7 +164,22 @@ module.exports = {
     const groupIds = groups.map((group) => group.id);
 
     return {
-      ..._.omit(this, ['password', 'isSso', 'avatar', 'passwordChangedAt', 'groups']),
+      ..._.omit(this, [
+        'password',
+        'isSso',
+        'avatar',
+        'passwordChangedAt',
+        'groups',
+        'twoFactorSecret',
+        'twoFactorPendingSecret',
+        'twoFactorLastUsedStep',
+        'twoFactorCodeHash',
+        'twoFactorCodeExpiresAt',
+        'twoFactorCodeSentAt',
+        'twoFactorChallengeId',
+        'twoFactorFailedAttempts',
+      ]),
+      twoFactorMethod: this.twoFactorMethod || null,
       isLocked: this.isSso || isDefaultAdmin,
       isRoleLocked: (this.isSso && !sails.config.custom.oidcIgnoreRoles) || isDefaultAdmin,
       isUsernameLocked: (this.isSso && !sails.config.custom.oidcIgnoreUsername) || isDefaultAdmin,

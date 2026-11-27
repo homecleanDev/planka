@@ -26,6 +26,7 @@ const UsersModal = React.memo(
     onPasswordUpdate,
     onPasswordUpdateMessageDismiss,
     onImpersonate,
+    onTwoFactorReset,
     onDelete,
     onGroupCreate,
     onClose,
@@ -95,6 +96,13 @@ const UsersModal = React.memo(
         onImpersonate(id);
       },
       [onImpersonate],
+    );
+
+    const handleTwoFactorReset = useCallback(
+      (id) => {
+        onTwoFactorReset(id);
+      },
+      [onTwoFactorReset],
     );
 
     const handleGroupNameChange = useCallback((_, { value }) => {
@@ -199,6 +207,7 @@ const UsersModal = React.memo(
                       handlePasswordUpdateMessageDismiss(item.id)
                     }
                     onImpersonate={() => handleImpersonate(item.id)}
+                    onTwoFactorReset={() => handleTwoFactorReset(item.id)}
                     onDelete={() => handleDelete(item.id)}
                   />
                 ))}
@@ -313,6 +322,7 @@ const UsersModal = React.memo(
         handlePasswordUpdate,
         handlePasswordUpdateMessageDismiss,
         handleImpersonate,
+        handleTwoFactorReset,
         handleDelete,
         handleGroupCreate,
         handleGroupToggle,
@@ -361,6 +371,7 @@ UsersModal.propTypes = {
   onPasswordUpdate: PropTypes.func.isRequired,
   onPasswordUpdateMessageDismiss: PropTypes.func.isRequired,
   onImpersonate: PropTypes.func.isRequired,
+  onTwoFactorReset: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
   onGroupCreate: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired,

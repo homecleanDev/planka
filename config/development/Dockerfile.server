@@ -8,8 +8,8 @@ WORKDIR /app
 
 COPY package.json package-lock.json ./
 
-RUN npm install npm@latest --global \
-  && npm install pnpm --global \
+RUN npm install npm@10 --global \
+  && npm install pnpm@10 --global \
   && pnpm import \
   && pnpm install \
   && npm rebuild bcrypt

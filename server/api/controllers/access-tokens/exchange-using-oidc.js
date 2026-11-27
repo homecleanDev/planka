@@ -55,17 +55,9 @@ module.exports = {
       .intercept('usernameAlreadyInUse', () => Errors.USERNAME_ALREADY_IN_USE)
       .intercept('missingValues', () => Errors.MISSING_VALUES);
 
-    const accessToken = sails.helpers.utils.createToken(user.id);
-
-    await Session.create({
-      accessToken,
-      remoteAddress,
-      userId: user.id,
-      userAgent: this.req.headers['user-agent'],
+    return sails.helpers.twoFactor.createAccessTokenOrChallenge.with({
+      user,
+      request: this.req,
     });
-
-    return {
-      item: accessToken,
-    };
   },
 };

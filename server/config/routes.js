@@ -13,6 +13,8 @@ module.exports.routes = {
 
   'POST /api/access-tokens': 'access-tokens/create',
   'POST /api/access-tokens/exchange-using-oidc': 'access-tokens/exchange-using-oidc',
+  'POST /api/access-tokens/verify-two-factor': 'access-tokens/verify-two-factor',
+  'POST /api/access-tokens/resend-two-factor-code': 'access-tokens/resend-two-factor-code',
   'DELETE /api/access-tokens/me': 'access-tokens/delete',
   'GET /api/zoho/connect': 'zoho/connect',
   'GET /api/zoho/callback': 'zoho/callback',
@@ -30,6 +32,10 @@ module.exports.routes = {
   'POST /api/users/:id/impersonate': 'users/impersonate',
   'POST /api/users/:id/avatar': 'users/update-avatar',
   'DELETE /api/users/:id': 'users/delete',
+  'POST /api/users/me/two-factor/totp': 'two-factor/setup-totp',
+  'POST /api/users/me/two-factor/email': 'two-factor/send-setup-email-code',
+  'POST /api/users/me/two-factor/enable': 'two-factor/enable',
+  'DELETE /api/users/:id/two-factor': 'two-factor/reset',
 
   'GET /api/groups': 'groups/index',
   'POST /api/groups': 'groups/create',

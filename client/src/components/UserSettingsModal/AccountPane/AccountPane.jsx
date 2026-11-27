@@ -27,6 +27,7 @@ const AccountPane = React.memo(
     isLocked,
     isUsernameLocked,
     isAvatarUpdating,
+    twoFactorMethod,
     usernameUpdateForm,
     emailUpdateForm,
     passwordUpdateForm,
@@ -39,6 +40,7 @@ const AccountPane = React.memo(
     onEmailUpdateMessageDismiss,
     onPasswordUpdate,
     onPasswordUpdateMessageDismiss,
+    onTwoFactorClick,
   }) => {
     const [t] = useTranslation();
 
@@ -54,6 +56,13 @@ const AccountPane = React.memo(
       },
       [onLanguageUpdate],
     );
+
+    let twoFactorMethodLabel = t('common.twoFactorNotEnabled');
+    if (twoFactorMethod === 'totp') {
+      twoFactorMethodLabel = t('common.authenticatorApp');
+    } else if (twoFactorMethod === 'email') {
+      twoFactorMethodLabel = t('common.emailVerification');
+    }
 
     const AvatarEditPopup = usePopup(AvatarEditStep);
     const UserUsernameEditPopup = usePopup(UserUsernameEditStep);
@@ -133,15 +142,15 @@ const AccountPane = React.memo(
           value={language || 'auto'}
           onChange={handleLanguageChange}
         />
+        <Divider horizontal section>
+          <Header as="h4">
+            {t('common.authentication', {
+              context: 'title',
+            })}
+          </Header>
+        </Divider>
         {(!isLocked || !isUsernameLocked) && (
           <>
-            <Divider horizontal section>
-              <Header as="h4">
-                {t('common.authentication', {
-                  context: 'title',
-                })}
-              </Header>
-            </Divider>
             {!isUsernameLocked && (
               <div className={styles.action}>
                 <UserUsernameEditPopup
@@ -200,6 +209,16 @@ const AccountPane = React.memo(
             )}
           </>
         )}
+        <div className={styles.action}>
+          <Button className={styles.actionButton} onClick={onTwoFactorClick}>
+            {t('action.manageTwoFactorAuthentication', {
+              context: 'title',
+            })}
+            <span className={styles.actionStatus}>
+              {twoFactorMethodLabel}
+            </span>
+          </Button>
+        </div>
       </Tab.Pane>
     );
   },
@@ -217,6 +236,7 @@ AccountPane.propTypes = {
   isLocked: PropTypes.bool.isRequired,
   isUsernameLocked: PropTypes.bool.isRequired,
   isAvatarUpdating: PropTypes.bool.isRequired,
+  twoFactorMethod: PropTypes.oneOf(['email', 'totp']),
   /* eslint-disable react/forbid-prop-types */
   usernameUpdateForm: PropTypes.object.isRequired,
   emailUpdateForm: PropTypes.object.isRequired,
@@ -231,6 +251,7 @@ AccountPane.propTypes = {
   onEmailUpdateMessageDismiss: PropTypes.func.isRequired,
   onPasswordUpdate: PropTypes.func.isRequired,
   onPasswordUpdateMessageDismiss: PropTypes.func.isRequired,
+  onTwoFactorClick: PropTypes.func.isRequired,
 };
 
 AccountPane.defaultProps = {
@@ -239,6 +260,7 @@ AccountPane.defaultProps = {
   phone: undefined,
   organization: undefined,
   language: undefined,
+  twoFactorMethod: undefined,
 };
 
 export default AccountPane;

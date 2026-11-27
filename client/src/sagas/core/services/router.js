@@ -1,5 +1,5 @@
 import { call, put, select, take } from 'redux-saga/effects';
-import { push } from '../../../lib/redux-router';
+import { push, replace } from '../../../lib/redux-router';
 
 import { logout } from './core';
 import request from '../request';
@@ -7,7 +7,8 @@ import selectors from '../../../selectors';
 import actions from '../../../actions';
 import api from '../../../api';
 import mergeRecords from '../../../utils/merge-records';
-import { getAccessToken } from '../../../utils/access-token-storage';
+import { getAccessToken, getImpersonationAccessToken } from '../../../utils/access-token-storage';
+import { isTwoFactorSetupSkipped } from '../../../utils/two-factor-reminder';
 import ActionTypes from '../../../constants/ActionTypes';
 import Paths from '../../../constants/Paths';
 
@@ -89,6 +90,22 @@ export function* handleLocationChange() {
 
   if (isInitializing) {
     yield take(ActionTypes.CORE_INITIALIZE);
+  }
+
+  // Two-factor authentication is mandatory: send users without it to the setup page,
+  // unless they chose "Set up later" today (or an admin is impersonating them).
+  if (pathsMatch.pattern.path !== Paths.TWO_FACTOR) {
+    const currentUser = yield select(selectors.selectCurrentUser);
+
+    if (
+      currentUser &&
+      !currentUser.twoFactorMethod &&
+      !getImpersonationAccessToken() &&
+      !isTwoFactorSetupSkipped(currentUser.id)
+    ) {
+      yield put(replace(Paths.TWO_FACTOR));
+      return;
+    }
   }
 
   let board;

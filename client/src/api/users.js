@@ -67,6 +67,24 @@ const updateUserAvatar = (id, data, headers) =>
 const impersonateUser = (id, headers) =>
   socket.post(`/users/${id}/impersonate`, undefined, headers);
 
+const setupCurrentUserTotp = (headers) =>
+  socket.post('/users/me/two-factor/totp', undefined, headers);
+
+const sendCurrentUserTwoFactorSetupEmailCode = (headers) =>
+  socket.post('/users/me/two-factor/email', undefined, headers);
+
+const enableCurrentUserTwoFactor = (data, headers) =>
+  socket.post('/users/me/two-factor/enable', data, headers).then((body) => ({
+    ...body,
+    item: transformUser(body.item),
+  }));
+
+const resetUserTwoFactor = (id, headers) =>
+  socket.delete(`/users/${id}/two-factor`, undefined, headers).then((body) => ({
+    ...body,
+    item: transformUser(body.item),
+  }));
+
 const deleteUser = (id, headers) =>
   socket.delete(`/users/${id}`, undefined, headers).then((body) => ({
     ...body,
@@ -97,6 +115,10 @@ export default {
   updateUserUsername,
   updateUserAvatar,
   impersonateUser,
+  setupCurrentUserTotp,
+  sendCurrentUserTwoFactorSetupEmailCode,
+  enableCurrentUserTwoFactor,
+  resetUserTwoFactor,
   deleteUser,
   makeHandleUserCreate,
   makeHandleUserUpdate,

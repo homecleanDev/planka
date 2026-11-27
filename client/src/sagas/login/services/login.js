@@ -18,10 +18,16 @@ export function* authenticate(data) {
   yield put(actions.authenticate(data));
 
   let accessToken;
+  let twoFactor;
   try {
-    ({ item: accessToken } = yield call(api.createAccessToken, data));
+    ({ item: accessToken, twoFactor } = yield call(api.createAccessToken, data));
   } catch (error) {
     yield put(actions.authenticate.failure(error));
+    return;
+  }
+
+  if (twoFactor) {
+    yield put(actions.requireTwoFactorChallenge(twoFactor.token, twoFactor.method));
     return;
   }
 
@@ -95,8 +101,9 @@ export function* authenticateUsingOidcCallback() {
   }
 
   let accessToken;
+  let twoFactor;
   try {
-    ({ item: accessToken } = yield call(api.exchangeForAccessTokenUsingOidc, {
+    ({ item: accessToken, twoFactor } = yield call(api.exchangeForAccessTokenUsingOidc, {
       code,
       nonce,
     }));
@@ -105,8 +112,62 @@ export function* authenticateUsingOidcCallback() {
     return;
   }
 
+  if (twoFactor) {
+    yield put(actions.requireTwoFactorChallenge(twoFactor.token, twoFactor.method));
+    return;
+  }
+
   yield call(setAccessToken, accessToken);
   yield put(actions.authenticateUsingOidc.success(accessToken));
+}
+
+export function* verifyTwoFactorChallenge(code) {
+  const { token } = yield select((state) => state.ui.authenticateForm.twoFactor || {});
+
+  if (!token) {
+    return;
+  }
+
+  yield put(actions.verifyTwoFactorChallenge(code));
+
+  let accessToken;
+  try {
+    ({ item: accessToken } = yield call(api.verifyTwoFactorAccessToken, {
+      token,
+      code,
+    }));
+  } catch (error) {
+    yield put(actions.verifyTwoFactorChallenge.failure(error));
+    return;
+  }
+
+  yield call(setAccessToken, accessToken);
+  yield put(actions.authenticate.success(accessToken));
+}
+
+export function* resendTwoFactorChallengeCode() {
+  const { token } = yield select((state) => state.ui.authenticateForm.twoFactor || {});
+
+  if (!token) {
+    return;
+  }
+
+  yield put(actions.resendTwoFactorChallengeCode());
+
+  try {
+    yield call(api.resendTwoFactorCode, {
+      token,
+    });
+  } catch (error) {
+    yield put(actions.resendTwoFactorChallengeCode.failure(error));
+    return;
+  }
+
+  yield put(actions.resendTwoFactorChallengeCode.success());
+}
+
+export function* cancelTwoFactorChallenge() {
+  yield put(actions.cancelTwoFactorChallenge());
 }
 
 export function* clearAuthenticateError() {
@@ -118,5 +179,8 @@ export default {
   authenticate,
   authenticateUsingOidc,
   authenticateUsingOidcCallback,
+  verifyTwoFactorChallenge,
+  resendTwoFactorChallengeCode,
+  cancelTwoFactorChallenge,
   clearAuthenticateError,
 };

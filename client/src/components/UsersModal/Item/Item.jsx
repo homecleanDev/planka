@@ -35,6 +35,7 @@ const Item = React.memo(
     onPasswordUpdate,
     onPasswordUpdateMessageDismiss,
     onImpersonate,
+    onTwoFactorReset,
     onDelete,
   }) => {
     const handleIsAdminChange = useCallback(() => {
@@ -83,6 +84,7 @@ const Item = React.memo(
             onPasswordUpdate={onPasswordUpdate}
             onPasswordUpdateMessageDismiss={onPasswordUpdateMessageDismiss}
             onImpersonate={onImpersonate}
+            onTwoFactorReset={onTwoFactorReset}
             onDelete={onDelete}
           >
             <Button className={styles.button}>
@@ -123,6 +125,7 @@ Item.propTypes = {
   onPasswordUpdate: PropTypes.func.isRequired,
   onPasswordUpdateMessageDismiss: PropTypes.func.isRequired,
   onImpersonate: PropTypes.func.isRequired,
+  onTwoFactorReset: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
 };
 

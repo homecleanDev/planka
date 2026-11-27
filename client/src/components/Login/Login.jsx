@@ -10,6 +10,8 @@ import { Input } from '../../lib/custom-ui';
 import { useForm } from '../../hooks';
 import { isUsername } from '../../utils/validator';
 
+import TwoFactorStep from './TwoFactorStep';
+
 import styles from './Login.module.scss';
 
 const createMessage = (error) => {
@@ -43,6 +45,26 @@ const createMessage = (error) => {
         type: 'error',
         content: 'common.usernameAlreadyInUse',
       };
+    case 'Invalid two-factor code':
+      return {
+        type: 'error',
+        content: 'common.invalidTwoFactorCode',
+      };
+    case 'Invalid two-factor token':
+      return {
+        type: 'error',
+        content: 'common.twoFactorSessionExpired',
+      };
+    case 'Email is not configured':
+      return {
+        type: 'error',
+        content: 'common.emailNotConfigured',
+      };
+    case 'Please wait before requesting a new code':
+      return {
+        type: 'warning',
+        content: 'common.waitBeforeRequestingNewCode',
+      };
     case 'Failed to fetch':
       return {
         type: 'warning',
@@ -69,8 +91,15 @@ const Login = React.memo(
     error,
     withOidc,
     isOidcEnforced,
+    twoFactor,
+    isTwoFactorSubmitting,
+    isTwoFactorCodeResending,
+    isTwoFactorCodeResent,
     onAuthenticate,
     onAuthenticateUsingOidc,
+    onTwoFactorVerify,
+    onTwoFactorCodeResend,
+    onTwoFactorCancel,
     onMessageDismiss,
   }) => {
     const [t] = useTranslation();
@@ -108,13 +137,13 @@ const Login = React.memo(
     }, [onAuthenticate, data]);
 
     useEffect(() => {
-      if (!isOidcEnforced) {
+      if (!isOidcEnforced && !twoFactor) {
         emailOrUsernameField.current.focus();
       }
-    }, [isOidcEnforced]);
+    }, [isOidcEnforced, twoFactor]);
 
     useEffect(() => {
-      if (wasSubmitting && !isSubmitting && error) {
+      if (wasSubmitting && !isSubmitting && error && emailOrUsernameField.current) {
         switch (error.message) {
           case 'Invalid email or username':
             emailOrUsernameField.current.select();
@@ -134,7 +163,9 @@ const Login = React.memo(
     }, [isSubmitting, wasSubmitting, error, setData, focusPasswordField]);
 
     useDidUpdate(() => {
-      passwordField.current.focus();
+      if (passwordField.current) {
+        passwordField.current.focus();
+      }
     }, [focusPasswordFieldState]);
 
     return (
@@ -147,7 +178,9 @@ const Login = React.memo(
                   <Header
                     as="h1"
                     textAlign="center"
-                    content={t('common.logInToPlanka')}
+                    content={
+                      twoFactor ? t('common.twoFactorAuthentication') : t('common.logInToPlanka')
+                    }
                     className={styles.formTitle}
                   />
                   <div>
@@ -162,7 +195,18 @@ const Login = React.memo(
                         onDismiss={onMessageDismiss}
                       />
                     )}
-                    {!isOidcEnforced && (
+                    {twoFactor && (
+                      <TwoFactorStep
+                        method={twoFactor.method}
+                        isSubmitting={isTwoFactorSubmitting}
+                        isCodeResending={isTwoFactorCodeResending}
+                        isCodeResent={isTwoFactorCodeResent}
+                        onVerify={onTwoFactorVerify}
+                        onResend={onTwoFactorCodeResend}
+                        onCancel={onTwoFactorCancel}
+                      />
+                    )}
+                    {!twoFactor && !isOidcEnforced && (
                       <Form size="large" onSubmit={handleSubmit}>
                         <div className={styles.inputWrapper}>
                           <div className={styles.inputLabel}>{t('common.emailOrUsername')}</div>
@@ -200,7 +244,7 @@ const Login = React.memo(
                         />
                       </Form>
                     )}
-                    {withOidc && (
+                    {!twoFactor && withOidc && (
                       <Button
                         type="button"
                         fluid={isOidcEnforced}
@@ -252,13 +296,24 @@ Login.propTypes = {
   error: PropTypes.object, // eslint-disable-line react/forbid-prop-types
   withOidc: PropTypes.bool.isRequired,
   isOidcEnforced: PropTypes.bool.isRequired,
+  twoFactor: PropTypes.shape({
+    token: PropTypes.string.isRequired,
+    method: PropTypes.oneOf(['email', 'totp']).isRequired,
+  }),
+  isTwoFactorSubmitting: PropTypes.bool.isRequired,
+  isTwoFactorCodeResending: PropTypes.bool.isRequired,
+  isTwoFactorCodeResent: PropTypes.bool.isRequired,
   onAuthenticate: PropTypes.func.isRequired,
   onAuthenticateUsingOidc: PropTypes.func.isRequired,
+  onTwoFactorVerify: PropTypes.func.isRequired,
+  onTwoFactorCodeResend: PropTypes.func.isRequired,
+  onTwoFactorCancel: PropTypes.func.isRequired,
   onMessageDismiss: PropTypes.func.isRequired,
 };
 
 Login.defaultProps = {
   error: undefined,
+  twoFactor: null,
 };
 
 export default Login;

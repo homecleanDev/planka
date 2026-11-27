@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import PropTypes from 'prop-types';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Modal, Tab } from 'semantic-ui-react';
 
+import Paths from '../../constants/Paths';
 import AccountPane from './AccountPane';
 import PreferencesPane from './PreferencesPane';
 import AboutPane from './AboutPane';
@@ -21,6 +23,7 @@ const UserSettingsModal = React.memo(
     isLocked,
     isUsernameLocked,
     isAvatarUpdating,
+    twoFactorMethod,
     usernameUpdateForm,
     emailUpdateForm,
     passwordUpdateForm,
@@ -36,6 +39,12 @@ const UserSettingsModal = React.memo(
     onClose,
   }) => {
     const [t] = useTranslation();
+    const navigate = useNavigate();
+
+    const handleTwoFactorClick = useCallback(() => {
+      onClose();
+      navigate(Paths.TWO_FACTOR);
+    }, [onClose, navigate]);
 
     const panes = [
       {
@@ -55,6 +64,7 @@ const UserSettingsModal = React.memo(
             isLocked={isLocked}
             isUsernameLocked={isUsernameLocked}
             isAvatarUpdating={isAvatarUpdating}
+            twoFactorMethod={twoFactorMethod}
             usernameUpdateForm={usernameUpdateForm}
             emailUpdateForm={emailUpdateForm}
             passwordUpdateForm={passwordUpdateForm}
@@ -67,6 +77,7 @@ const UserSettingsModal = React.memo(
             onEmailUpdateMessageDismiss={onEmailUpdateMessageDismiss}
             onPasswordUpdate={onPasswordUpdate}
             onPasswordUpdateMessageDismiss={onPasswordUpdateMessageDismiss}
+            onTwoFactorClick={handleTwoFactorClick}
           />
         ),
       },
@@ -115,6 +126,7 @@ UserSettingsModal.propTypes = {
   isLocked: PropTypes.bool.isRequired,
   isUsernameLocked: PropTypes.bool.isRequired,
   isAvatarUpdating: PropTypes.bool.isRequired,
+  twoFactorMethod: PropTypes.oneOf(['email', 'totp']),
   /* eslint-disable react/forbid-prop-types */
   usernameUpdateForm: PropTypes.object.isRequired,
   emailUpdateForm: PropTypes.object.isRequired,
@@ -138,6 +150,7 @@ UserSettingsModal.defaultProps = {
   phone: undefined,
   organization: undefined,
   language: undefined,
+  twoFactorMethod: undefined,
 };
 
 export default UserSettingsModal;

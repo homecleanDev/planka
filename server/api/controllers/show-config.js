@@ -17,6 +17,9 @@ module.exports = {
     return {
       item: {
         oidc,
+        twoFactor: {
+          isEmailAvailable: sails.hooks.smtp.isActive(),
+        },
       },
     };
   },

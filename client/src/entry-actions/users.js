@@ -143,6 +143,13 @@ const impersonateUser = (id) => ({
   },
 });
 
+const resetUserTwoFactor = (id) => ({
+  type: EntryActionTypes.USER_TWO_FACTOR_RESET,
+  payload: {
+    id,
+  },
+});
+
 const exitImpersonation = () => ({
   type: EntryActionTypes.IMPERSONATION_EXIT,
   payload: {},
@@ -242,6 +249,7 @@ export default {
   clearCurrentUserUsernameUpdateError,
   updateCurrentUserAvatar,
   impersonateUser,
+  resetUserTwoFactor,
   exitImpersonation,
   deleteUser,
   handleUserDelete,

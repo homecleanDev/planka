@@ -7,6 +7,7 @@ import { ReduxRouter } from '../lib/redux-router';
 import Paths from '../constants/Paths';
 import LoginWrapperContainer from '../containers/LoginWrapperContainer';
 import CoreContainer from '../containers/CoreContainer';
+import TwoFactorSetupContainer from '../containers/TwoFactorSetupContainer';
 import NotFound from './NotFound';
 
 import 'react-datepicker/dist/react-datepicker.css';
@@ -22,6 +23,7 @@ function Root({ store, history }) {
         <Routes>
           <Route path={Paths.LOGIN} element={<LoginWrapperContainer />} />
           <Route path={Paths.OIDC_CALLBACK} element={<LoginWrapperContainer />} />
+          <Route path={Paths.TWO_FACTOR} element={<TwoFactorSetupContainer />} />
           <Route path={Paths.ROOT} element={<CoreContainer />} />
           <Route path={Paths.PROJECTS} element={<CoreContainer />} />
           <Route path={Paths.BOARDS} element={<CoreContainer />} />

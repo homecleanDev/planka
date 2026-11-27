@@ -17,3 +17,6 @@ yarn.lock
 .env
 
 backup/
+
+dhparam.pem
+default.conf

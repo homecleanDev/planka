@@ -26,6 +26,7 @@ export function* handleLocationChange() {
     case Paths.PROJECTS:
     case Paths.BOARDS:
     case Paths.CARDS:
+    case Paths.TWO_FACTOR:
       yield call(goToLogin);
 
       break;
