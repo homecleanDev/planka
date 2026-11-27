@@ -42,8 +42,9 @@ export default {
       attachments: 'Attachments',
       authentication: 'Authentication',
       areYouSureYouWantToResetTwoFactor:
-        'This user will have to set up two-factor authentication again on their next visit. Use this if they lost access to their authenticator app or e-mail.',
+        "Are you sure you want to reset this user's 2FA? Their current two-factor method will be removed and they will have to set it up again. Use this if they lost access to their authenticator app or e-mail.",
       authenticatorApp: 'Authenticator app',
+      notSetUp: 'not set up',
       authenticatorAppDescription:
         'Use an app like Google Authenticator, Microsoft Authenticator, Authy or 1Password.',
       cantScanEnterKeyManually: "Can't scan? Enter this key manually:",
@@ -266,8 +267,8 @@ export default {
       hideDetails: 'Hide details',
       impersonate_title: 'Impersonate',
       back: 'Back',
-      resetTwoFactor: 'Reset two-factor authentication',
-      resetTwoFactor_title: 'Reset Two-Factor Authentication',
+      resetTwoFactor: 'Reset 2FA',
+      resetTwoFactor_title: 'Reset 2FA',
       changeTwoFactorMethod: 'Change method',
       continueToPlanka: 'Continue to Planka',
       manageTwoFactorAuthentication_title: 'Two-Factor Authentication',

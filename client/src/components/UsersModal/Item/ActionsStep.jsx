@@ -210,13 +210,16 @@ const ActionsStep = React.memo(
                 </Menu.Item>
               </>
             )}
-            {user.twoFactorMethod && (
-              <Menu.Item className={styles.menuItem} onClick={handleResetTwoFactorClick}>
-                {t('action.resetTwoFactor', {
-                  context: 'title',
-                })}
-              </Menu.Item>
-            )}
+            <Menu.Item
+              className={styles.menuItem}
+              disabled={!user.twoFactorMethod}
+              onClick={handleResetTwoFactorClick}
+            >
+              {t('action.resetTwoFactor', {
+                context: 'title',
+              })}
+              {!user.twoFactorMethod && ` (${t('common.notSetUp')})`}
+            </Menu.Item>
             {!user.isDeletionLocked && (
               <Menu.Item className={styles.menuItem} onClick={handleDeleteClick}>
                 {t('action.deleteUser', {
