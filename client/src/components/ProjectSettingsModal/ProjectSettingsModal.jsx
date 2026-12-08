@@ -9,6 +9,7 @@ import GeneralPane from './GeneralPane';
 import CardPane from './CardPane';
 import ZohoWebhookPane from './ZohoWebhookPane';
 import GenericWebhookPane from './GenericWebhookPane';
+import AiIntegrationPane from './AiIntegrationPane';
 
 const ProjectSettingsModal = React.memo(
   ({
@@ -87,6 +88,10 @@ const ProjectSettingsModal = React.memo(
             ),
           },
           {
+            menuItem: t('common.aiIntegration'),
+            render: () => <AiIntegrationPane projectId={projectId} />,
+          },
+          {
             menuItem: t('common.background', {
               context: 'title',
             }),
@@ -105,7 +110,7 @@ const ProjectSettingsModal = React.memo(
       : [];
 
     if (!canEditProject || currentUser?.isAdmin) {
-      panes.splice(canEditProject ? 3 : 0, 0, {
+      panes.splice(canEditProject ? 4 : 0, 0, {
         menuItem: 'Zoho Webhook',
         render: () => (
           <ZohoWebhookPane
@@ -119,7 +124,7 @@ const ProjectSettingsModal = React.memo(
           />
         ),
       });
-      panes.splice(canEditProject ? 4 : 1, 0, {
+      panes.splice(canEditProject ? 5 : 1, 0, {
         menuItem: 'Generic Webhook',
         render: () => (
           <GenericWebhookPane
@@ -129,6 +134,14 @@ const ProjectSettingsModal = React.memo(
             onUpdate={onUpdate}
           />
         ),
+      });
+    }
+
+    // Admins who don't manage the project can still configure its AI integration
+    if (!canEditProject && currentUser?.isAdmin) {
+      panes.unshift({
+        menuItem: t('common.aiIntegration'),
+        render: () => <AiIntegrationPane projectId={projectId} />,
       });
     }
 

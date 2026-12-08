@@ -1,0 +1,96 @@
+:global(#app) {
+  .wrapper {
+    border: none;
+    box-shadow: none;
+    max-width: 100%;
+  }
+
+  .description {
+    color: #444444;
+    margin-bottom: 16px;
+  }
+
+  .hint {
+    color: #6b778c;
+    font-size: 12px;
+    margin-top: 4px;
+  }
+
+  .savedKey {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+  }
+
+  .testRow {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .sectionHeader {
+    margin: 20px 0 4px;
+  }
+
+  .options {
+    margin: 12px 0 0 4px;
+  }
+
+  .actions {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .saved {
+    color: #21ba45;
+    font-weight: bold;
+  }
+
+  .removeButton {
+    margin-left: auto;
+  }
+
+  .jobs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .job {
+    background: #f5f6f7;
+    border-radius: 3px;
+    padding: 8px 10px;
+  }
+
+  .jobHeader {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+  }
+
+  .jobCard {
+    flex: 1;
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .jobDate {
+    color: #6b778c;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .jobText {
+    color: #444444;
+    font-size: 12px;
+    margin-top: 4px;
+  }
+}

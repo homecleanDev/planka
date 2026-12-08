@@ -45,6 +45,16 @@ export default class extends BaseModel {
     subscribeToOwnCards: attr(),
     isAdmin: attr(),
     twoFactorMethod: attr(),
+    isSystem: attr({
+      getDefault: () => false,
+    }),
+    reminderSettings: attr({
+      getDefault: () => ({
+        dueSoon: true,
+        overdue: true,
+        dailyDigest: true,
+      }),
+    }),
     isLocked: attr(),
     isRoleLocked: attr(),
     isUsernameLocked: attr(),
@@ -303,10 +313,9 @@ export default class extends BaseModel {
     }
   }
 
+  // System users (e.g. "Planka AI") are never listed or offered in pickers
   static getOrderedUndeletedQuerySet() {
-    return this.filter({
-      deletedAt: null,
-    }).orderBy('createdAt');
+    return this.filter((user) => user.deletedAt === null && !user.isSystem).orderBy('createdAt');
   }
 
   getOrderedProjectManagersQuerySet() {

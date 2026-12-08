@@ -206,4 +206,15 @@
       width: 95%;
     }
   }
+
+  .aiTriageMessage {
+    color: #6b778c;
+    font-size: 12px;
+    line-height: 16px;
+    margin: 0 0 8px;
+  }
+
+  .aiTriageError {
+    color: #db2828;
+  }
 }

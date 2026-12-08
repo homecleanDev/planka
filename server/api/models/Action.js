@@ -10,6 +10,8 @@ const Types = {
   MOVE_CARD: 'moveCard',
   COMMENT_CARD: 'commentCard',
   MENTION_CARD: 'mentionCard',
+  DUE_SOON_CARD: 'dueSoonCard',
+  OVERDUE_CARD: 'overdueCard',
 };
 
 module.exports = {

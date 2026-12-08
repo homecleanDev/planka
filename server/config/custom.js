@@ -59,6 +59,13 @@ module.exports.custom = {
   smtpPassword: process.env.SMTP_PASSWORD,
   smtpFrom: process.env.SMTP_FROM,
 
+  defaultTimezone: process.env.DEFAULT_TIMEZONE || 'UTC',
+  remindersEnabled: process.env.REMINDERS_ENABLED !== 'false',
+  reminderDueSoonHours: parseInt(process.env.REMINDER_DUE_SOON_HOURS, 10) || 24,
+  reminderDigestHour: Number.isNaN(parseInt(process.env.REMINDER_DIGEST_HOUR, 10))
+    ? 8
+    : parseInt(process.env.REMINDER_DIGEST_HOUR, 10),
+
   slackBotToken: process.env.SLACK_BOT_TOKEN,
   slackChannelId: process.env.SLACK_CHANNEL_ID,
 

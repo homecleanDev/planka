@@ -1,4 +1,5 @@
 const { findUserByUsernameOrEmail } = require('../mentions/get-mentions');
+const { escapeHtml } = require('../../../utils/html');
 
 const valuesValidator = (value) => {
   if (!_.isPlainObject(value)) {
@@ -88,8 +89,47 @@ const buildAndSendEmail = async (user, board, card, action, notifiableUser) => {
 
       break;
     }
+    case Action.Types.DUE_SOON_CARD:
+    case Action.Types.OVERDUE_CARD: {
+      const isOverdue = action.type === Action.Types.OVERDUE_CARD;
+      const timezone = sails.config.custom.defaultTimezone;
+
+      let dueDateText;
+      try {
+        dueDateText = new Intl.DateTimeFormat('en-GB', {
+          timeZone: timezone,
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        }).format(new Date(action.data.dueDate));
+      } catch (error) {
+        dueDateText = action.data.dueDate;
+      }
+
+      const cardName = escapeHtml(card.name);
+      const boardName = escapeHtml(board.name);
+
+      emailData = {
+        subject: isOverdue
+          ? `Overdue: ${card.name} on ${board.name}`
+          : `Due soon: ${card.name} on ${board.name}`,
+        html:
+          `<p><a href="${process.env.BASE_URL}/cards/${card.id}">${cardName}</a> ` +
+          `on <a href="${process.env.BASE_URL}/boards/${board.id}">${boardName}</a> ` +
+          `${isOverdue ? 'was due' : 'is due'} on <b>${escapeHtml(dueDateText)}</b>.</p>`,
+      };
+
+      break;
+    }
     default:
       return;
+  }
+
+  if (notifiableUser.isSystem) {
+    return;
   }
 
   await sails.helpers.utils.sendEmail.with({

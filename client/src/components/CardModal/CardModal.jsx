@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +26,8 @@ import StopwatchEditStep from '../StopwatchEditStep';
 import CardMoveStep from '../CardMoveStep';
 import DeleteStep from '../DeleteStep';
 import replaceMentionsWithName from '../../utils/replace-mentions-with-name';
+import api from '../../api';
+import { getAccessToken } from '../../utils/access-token-storage';
 
 import styles from './CardModal.module.scss';
 
@@ -174,6 +176,22 @@ const CardModal = React.memo(
       onDuplicate();
       onClose();
     }, [onDuplicate, onClose]);
+
+    const [aiTriageState, setAiTriageState] = useState(null);
+
+    const handleAiTriageClick = useCallback(async () => {
+      setAiTriageState({ isLoading: true });
+
+      try {
+        await api.runCardAiTriage(cardId, {
+          Authorization: `Bearer ${getAccessToken()}`,
+        });
+
+        setAiTriageState({ message: t('common.smartTriageQueued') });
+      } catch (error) {
+        setAiTriageState({ error: (error && error.message) || 'Error' });
+      }
+    }, [cardId, t]);
 
     const handleCardFieldUpdate = useCallback(
       (fieldId, fieldName, value) => {
@@ -640,6 +658,25 @@ const CardModal = React.memo(
                   <Icon name="copy outline" className={styles.actionIcon} />
                   {t('action.duplicate')}
                 </Button>
+                <Button
+                  fluid
+                  className={styles.actionButton}
+                  disabled={!!(aiTriageState && aiTriageState.isLoading)}
+                  onClick={handleAiTriageClick}
+                >
+                  <Icon name="magic" className={styles.actionIcon} />
+                  {t('action.reviewWithAi')}
+                </Button>
+                {aiTriageState && (aiTriageState.message || aiTriageState.error) && (
+                  <div
+                    className={classNames(
+                      styles.aiTriageMessage,
+                      aiTriageState.error && styles.aiTriageError,
+                    )}
+                  >
+                    {aiTriageState.message || aiTriageState.error}
+                  </div>
+                )}
                 {canDelete && (
                   <DeletePopup
                     title="common.deleteCard"

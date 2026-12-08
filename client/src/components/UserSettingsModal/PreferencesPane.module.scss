@@ -3,4 +3,14 @@
     border: none;
     box-shadow: none;
   }
+
+  .sectionHeader {
+    margin: 24px 0 12px;
+  }
+
+  .toggles {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
 }

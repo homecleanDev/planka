@@ -20,6 +20,7 @@ const UserSettingsModal = React.memo(
     groups,
     language,
     subscribeToOwnCards,
+    reminderSettings,
     isLocked,
     isUsernameLocked,
     isAvatarUpdating,
@@ -86,7 +87,11 @@ const UserSettingsModal = React.memo(
           context: 'title',
         }),
         render: () => (
-          <PreferencesPane subscribeToOwnCards={subscribeToOwnCards} onUpdate={onUpdate} />
+          <PreferencesPane
+            subscribeToOwnCards={subscribeToOwnCards}
+            reminderSettings={reminderSettings}
+            onUpdate={onUpdate}
+          />
         ),
       },
       {
@@ -123,6 +128,7 @@ UserSettingsModal.propTypes = {
   groups: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   language: PropTypes.string,
   subscribeToOwnCards: PropTypes.bool.isRequired,
+  reminderSettings: PropTypes.object, // eslint-disable-line react/forbid-prop-types
   isLocked: PropTypes.bool.isRequired,
   isUsernameLocked: PropTypes.bool.isRequired,
   isAvatarUpdating: PropTypes.bool.isRequired,
@@ -151,6 +157,7 @@ UserSettingsModal.defaultProps = {
   organization: undefined,
   language: undefined,
   twoFactorMethod: undefined,
+  reminderSettings: undefined,
 };
 
 export default UserSettingsModal;

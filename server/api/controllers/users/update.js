@@ -10,6 +10,12 @@ const Errors = {
 const avatarUrlValidator = (value) => _.isNull(value);
 const groupIdsValidator = (value) => _.isArray(value) && _.every(value, _.isString);
 
+const REMINDER_SETTING_KEYS = ['dueSoon', 'overdue', 'dailyDigest'];
+
+const reminderSettingsValidator = (value) =>
+  _.isPlainObject(value) &&
+  Object.keys(value).every((key) => REMINDER_SETTING_KEYS.includes(key) && _.isBoolean(value[key]));
+
 module.exports = {
   inputs: {
     id: {
@@ -46,6 +52,10 @@ module.exports = {
     subscribeToOwnCards: {
       type: 'boolean',
     },
+    reminderSettings: {
+      type: 'json',
+      custom: reminderSettingsValidator,
+    },
     groupIds: {
       type: 'json',
       custom: groupIdsValidator,
@@ -79,7 +89,7 @@ module.exports = {
       throw Errors.USER_NOT_FOUND;
     }
 
-    if (user.email === sails.config.custom.defaultAdminEmail) {
+    if (user.email === sails.config.custom.defaultAdminEmail || user.isSystem) {
       /* eslint-disable no-param-reassign */
       delete inputs.isAdmin;
       delete inputs.name;
@@ -103,6 +113,14 @@ module.exports = {
       ]),
       avatar: inputs.avatarUrl,
     };
+
+    if (inputs.reminderSettings) {
+      values.reminderSettings = {
+        ...User.DEFAULT_REMINDER_SETTINGS,
+        ...(user.reminderSettings || {}),
+        ...inputs.reminderSettings,
+      };
+    }
 
     user = await sails.helpers.users.updateOne.with({
       values,

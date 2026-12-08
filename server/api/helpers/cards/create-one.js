@@ -32,6 +32,10 @@ module.exports = {
     request: {
       type: 'ref',
     },
+    skipAiTriage: {
+      type: 'boolean',
+      defaultsTo: false,
+    },
   },
 
   exits: {
@@ -110,6 +114,17 @@ module.exports = {
       },
       board: inputs.board,
     });
+
+    if (!inputs.skipAiTriage) {
+      try {
+        await sails.helpers.ai.enqueueTriage.with({
+          card,
+          projectId: inputs.board.projectId,
+        });
+      } catch (error) {
+        sails.log.warn(`Unable to queue Smart Triage for card ${card.id}: ${error}`);
+      }
+    }
 
     return card;
   },

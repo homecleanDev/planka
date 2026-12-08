@@ -64,7 +64,7 @@ module.exports = {
       throw Errors.USER_NOT_FOUND;
     }
 
-    if (user.email === sails.config.custom.defaultAdminEmail || user.isSso) {
+    if (user.email === sails.config.custom.defaultAdminEmail || user.isSystem || user.isSso) {
       throw Errors.NOT_ENOUGH_RIGHTS;
     }
 

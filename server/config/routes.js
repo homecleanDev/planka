@@ -48,6 +48,11 @@ module.exports.routes = {
   'POST /api/projects/:id/background-image': 'projects/update-background-image',
   'DELETE /api/projects/:id': 'projects/delete',
 
+  'GET /api/projects/:projectId/ai-integration': 'ai-integration/show',
+  'PUT /api/projects/:projectId/ai-integration': 'ai-integration/upsert',
+  'DELETE /api/projects/:projectId/ai-integration': 'ai-integration/delete',
+  'POST /api/projects/:projectId/ai-integration/test': 'ai-integration/test',
+
   'POST /api/projects/:projectId/managers': 'project-managers/create',
   'DELETE /api/project-managers/:id': 'project-managers/delete',
 
@@ -76,6 +81,7 @@ module.exports.routes = {
   'PATCH /api/cards/:id': 'cards/update',
   'POST /api/cards/:id/duplicate': 'cards/duplicate',
   'DELETE /api/cards/:id': 'cards/delete',
+  'POST /api/cards/:cardId/ai-triage': 'cards/ai-triage',
   'POST /api/cards/:cardId/memberships': 'card-memberships/create',
   'DELETE /api/cards/:cardId/memberships': 'card-memberships/delete',
   'POST /api/cards/:cardId/labels': 'card-labels/create',

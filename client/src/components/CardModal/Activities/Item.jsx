@@ -73,6 +73,20 @@ const Item = React.memo(({ type, data, createdAt, user }) => {
       );
 
       break;
+    case ActivityTypes.DUE_SOON_CARD:
+    case ActivityTypes.OVERDUE_CARD:
+      contentNode = (
+        <>
+          <span className={styles.author}>{user.name}</span>
+          <span className={styles.text}>
+            {type === ActivityTypes.OVERDUE_CARD
+              ? ` ${t('common.remindedCardIsOverdue')}`
+              : ` ${t('common.remindedCardIsDueSoon')}`}
+          </span>
+        </>
+      );
+
+      break;
     default:
       contentNode = null;
   }

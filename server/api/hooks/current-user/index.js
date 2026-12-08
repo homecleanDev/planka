@@ -32,6 +32,11 @@ module.exports = function defineCurrentUserHook(sails) {
       return null;
     }
 
+    // System users (e.g. "Planka AI") can never authenticate
+    if (user && user.isSystem) {
+      return null;
+    }
+
     return user;
   };
 

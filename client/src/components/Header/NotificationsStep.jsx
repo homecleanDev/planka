@@ -90,12 +90,24 @@ const NotificationsStep = React.memo(({ items, onDelete, onClose }) => {
             </>
           );
         }
+        case ActivityTypes.DUE_SOON_CARD:
+        case ActivityTypes.OVERDUE_CARD:
+          return (
+            <>
+              <Link to={Paths.CARDS.replace(':id', card.id)} onClick={onClose}>
+                {card.name}
+              </Link>
+              {activity.type === ActivityTypes.OVERDUE_CARD
+                ? ` ${t('common.isOverdue')}`
+                : ` ${t('common.isDueSoon')}`}
+            </>
+          );
         default:
       }
 
       return null;
     },
-    [onClose],
+    [onClose, t],
   );
 
   return (

@@ -26,6 +26,10 @@ module.exports = {
   async fn(inputs) {
     const { user, request } = inputs;
 
+    if (user.isSystem) {
+      throw new Error('System users cannot sign in');
+    }
+
     if (!user.twoFactorMethod) {
       const accessToken = sails.helpers.utils.createToken(user.id);
 

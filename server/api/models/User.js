@@ -5,7 +5,17 @@
  * @docs        :: https://sailsjs.com/docs/concepts/models-and-orm/models
  */
 
+const SYSTEM_USER_EMAIL = 'planka-ai@system.local';
+
+const DEFAULT_REMINDER_SETTINGS = {
+  dueSoon: true,
+  overdue: true,
+  dailyDigest: true,
+};
+
 module.exports = {
+  SYSTEM_USER_EMAIL,
+
   attributes: {
     //  ╔═╗╦═╗╦╔╦╗╦╔╦╗╦╦  ╦╔═╗╔═╗
     //  ╠═╝╠╦╝║║║║║ ║ ║╚╗╔╝║╣ ╚═╗
@@ -63,6 +73,19 @@ module.exports = {
       type: 'boolean',
       defaultsTo: false,
       columnName: 'subscribe_to_own_cards',
+    },
+    isSystem: {
+      type: 'boolean',
+      defaultsTo: false,
+      columnName: 'is_system',
+    },
+    reminderSettings: {
+      type: 'json',
+      columnName: 'reminder_settings',
+    },
+    lastDigestSentAt: {
+      type: 'ref',
+      columnName: 'last_digest_sent_at',
     },
     deletedAt: {
       type: 'ref',
@@ -156,10 +179,13 @@ module.exports = {
     },
   },
 
+  DEFAULT_REMINDER_SETTINGS,
+
   tableName: 'user_account',
 
   customToJSON() {
-    const isDefaultAdmin = this.email === sails.config.custom.defaultAdminEmail;
+    // System users (e.g. "Planka AI") are locked the same way as the default admin
+    const isDefaultAdmin = this.email === sails.config.custom.defaultAdminEmail || !!this.isSystem;
     const groups = (this.groups || []).map((group) => _.pick(group, ['id', 'name']));
     const groupIds = groups.map((group) => group.id);
 
@@ -178,7 +204,14 @@ module.exports = {
         'twoFactorCodeSentAt',
         'twoFactorChallengeId',
         'twoFactorFailedAttempts',
+        'reminderSettings',
+        'lastDigestSentAt',
       ]),
+      isSystem: !!this.isSystem,
+      reminderSettings: {
+        ...DEFAULT_REMINDER_SETTINGS,
+        ...(this.reminderSettings || {}),
+      },
       twoFactorMethod: this.twoFactorMethod || null,
       isLocked: this.isSso || isDefaultAdmin,
       isRoleLocked: (this.isSso && !sails.config.custom.oidcIgnoreRoles) || isDefaultAdmin,

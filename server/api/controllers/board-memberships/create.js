@@ -63,7 +63,7 @@ module.exports = {
 
     const user = await sails.helpers.users.getOne(inputs.userId);
 
-    if (!user) {
+    if (!user || user.isSystem) {
       throw Error.USER_NOT_FOUND;
     }
 
