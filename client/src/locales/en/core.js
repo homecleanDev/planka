@@ -296,6 +296,7 @@ export default {
       removeApiKey: 'Remove AI integration',
       replaceApiKey: 'Replace key',
       reviewWithAi: 'Review with AI',
+      exportPdf: 'Export PDF',
       testConnection: 'Test connection',
       addAnotherCard: 'Add another card',
       addAnotherList: 'Add another list',

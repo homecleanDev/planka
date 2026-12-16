@@ -28,6 +28,7 @@ import DeleteStep from '../DeleteStep';
 import replaceMentionsWithName from '../../utils/replace-mentions-with-name';
 import api from '../../api';
 import { getAccessToken } from '../../utils/access-token-storage';
+import exportCardPdf from '../../utils/export-card-pdf';
 
 import styles from './CardModal.module.scss';
 
@@ -47,6 +48,10 @@ const CardModal = React.memo(
     boardId,
     listId,
     projectId,
+    projectName,
+    boardName,
+    listName,
+    currentUserName,
     users,
     labels,
     tasks,
@@ -267,6 +272,53 @@ const CardModal = React.memo(
         };
       });
     }, [cardFields, projectCardFields]);
+
+    const [pdfExportState, setPdfExportState] = useState(null);
+
+    const handleExportPdfClick = useCallback(async () => {
+      setPdfExportState({ isLoading: true });
+
+      try {
+        await exportCardPdf({
+          cardId,
+          name,
+          description,
+          dueDate,
+          stopwatch,
+          projectName,
+          boardName,
+          listName,
+          users,
+          labels,
+          tasks,
+          attachments,
+          cardFields: mergedCardFields,
+          boardMemberships: allBoardMemberships,
+          exportedBy: currentUserName,
+        });
+
+        setPdfExportState(null);
+      } catch (error) {
+        setPdfExportState({ error: (error && error.message) || 'Error' });
+      }
+    }, [
+      cardId,
+      name,
+      description,
+      dueDate,
+      stopwatch,
+      projectName,
+      boardName,
+      listName,
+      users,
+      labels,
+      tasks,
+      attachments,
+      mergedCardFields,
+      allBoardMemberships,
+      currentUserName,
+    ]);
+
     const contentNode = (
       <Grid className={styles.grid}>
         <Grid.Row className={styles.headerPadding}>
@@ -677,6 +729,20 @@ const CardModal = React.memo(
                     {aiTriageState.message || aiTriageState.error}
                   </div>
                 )}
+                <Button
+                  fluid
+                  className={styles.actionButton}
+                  disabled={!!(pdfExportState && pdfExportState.isLoading)}
+                  onClick={handleExportPdfClick}
+                >
+                  <Icon name="file pdf outline" className={styles.actionIcon} />
+                  {t('action.exportPdf')}
+                </Button>
+                {pdfExportState && pdfExportState.error && (
+                  <div className={classNames(styles.aiTriageMessage, styles.aiTriageError)}>
+                    {pdfExportState.error}
+                  </div>
+                )}
                 {canDelete && (
                   <DeletePopup
                     title="common.deleteCard"
@@ -726,6 +792,10 @@ CardModal.propTypes = {
   boardId: PropTypes.string.isRequired,
   listId: PropTypes.string.isRequired,
   projectId: PropTypes.string.isRequired,
+  projectName: PropTypes.string,
+  boardName: PropTypes.string,
+  listName: PropTypes.string,
+  currentUserName: PropTypes.string,
   /* eslint-disable react/forbid-prop-types */
   users: PropTypes.array.isRequired,
   labels: PropTypes.array.isRequired,
@@ -778,6 +848,10 @@ CardModal.defaultProps = {
   stopwatch: undefined,
   cardFields: [],
   projectCardFields: [],
+  projectName: undefined,
+  boardName: undefined,
+  listName: undefined,
+  currentUserName: undefined,
 };
 
 export default CardModal;

@@ -17,6 +17,8 @@ const mapStateToProps = (state) => {
   const allLabels = selectors.selectLabelsForCurrentBoard(state);
   const currentUserMembership = selectors.selectCurrentUserMembershipForCurrentBoard(state);
   const currentProject = selectors.selectCurrentProject(state);
+  const currentBoard = selectors.selectCurrentBoard(state);
+  const currentUser = selectors.selectCurrentUser(state);
 
   const {
     id,
@@ -40,6 +42,7 @@ const mapStateToProps = (state) => {
   const tasks = selectors.selectTasksForCurrentCard(state);
   const attachments = selectors.selectAttachmentsForCurrentCard(state);
   const activities = selectors.selectActivitiesForCurrentCard(state);
+  const list = selectors.selectListById(state, listId);
 
   let isCurrentUserEditor = false;
   let isCurrentUserEditorOrCanComment = false;
@@ -64,6 +67,10 @@ const mapStateToProps = (state) => {
     listId,
     boardId,
     projectId,
+    projectName: currentProject?.name,
+    boardName: currentBoard?.name,
+    listName: list?.name,
+    currentUserName: currentUser?.name,
     users,
     labels,
     tasks,
