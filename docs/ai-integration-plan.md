@@ -464,3 +464,51 @@ Places where the build differs from the plan above:
   - Users still receive it from `GET /api/users`, so its comments can be rendered. The client's `User.getOrderedUndeletedQuerySet()` hides it from every picker and from the Users modal.
 - **Column name:** the API key's last-4 column is `api_key_last_4`, because knex's `wrapIdentifier` snake-cases names.
 - **New env vars:** `ENCRYPTION_KEY`, `REMINDERS_ENABLED`, `REMINDER_DUE_SOON_HOURS`, `REMINDER_DIGEST_HOUR` and `DEFAULT_TIMEZONE` (documented in `server/.env.sample`).
+
+---
+
+# Implementation notes: Stage 2, MCP (done)
+
+**Endpoint and transport**
+- `POST {BASE_URL}/mcp` uses Streamable HTTP in stateless mode, with a fresh `McpServer` per request (`server/mcp/`).
+- It is mounted as the first Express middleware in `config/http.js`, before Sails' body parser and router.
+
+**Authentication**
+- `Authorization: Bearer <token>` takes either a personal access token (`plk_…`) or an OAuth access token (`plka_…`).
+- Both are resolved through `sails.helpers.apiTokens.resolve`, which re-checks the token row and the user (`deletedAt`) on every request.
+
+**OAuth 2.1** (the MCP SDK's `mcpAuthRouter` with a DB-backed provider, `server/mcp/oauth-provider.js`)
+- Endpoints: `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource/mcp`, `/register` (dynamic client registration), `/authorize`, `/token`, `/revoke`.
+- `/authorize` redirects to the web client's `/oauth/consent` page. The parameters travel as a signed JWT valid for 10 minutes.
+- The consent page sits behind the normal login. If the user is logged out, they're sent back to it after signing in.
+- Authorization codes are single-use and expire after 10 minutes, and PKCE S256 is checked by the SDK.
+- Access tokens last 1 hour. Refresh tokens last 30 days and rotate on every use; an old refresh token is rejected.
+- Client secrets for confidential clients are stored encrypted and never expire.
+- OAuth needs `BASE_URL` to be HTTPS, except on localhost. If it isn't, OAuth is switched off with a warning and personal tokens keep working.
+
+**Personal tokens also work on the REST API**
+- The current-user hook accepts personal and OAuth tokens on `/api/*`.
+- Read-only tokens are limited to GET requests.
+- API tokens can never reach account-security or token-management endpoints (password, email, username, 2FA, impersonation, access tokens, personal tokens, OAuth grants, OAuth consent), nor change users or groups.
+
+**Tools: 38 in total**
+- Reads use the access layer, which follows the same rules as the web app with no admin bypass.
+- Writes go through the REST controllers in-process (`sails.request`), so permissions, socket updates, activity and notifications behave exactly like the web app.
+- Read-only tokens see only the read tools.
+- There are two prompts, `daily_planning` and `weekly_review`.
+
+**Revocation**
+- **User deleted:** personal tokens, OAuth grants and pending codes are hard-deleted, login sessions are soft-deleted, and the user's sockets get `logout`.
+- **Password changed:** OAuth grants are deleted; personal tokens are kept.
+- **Admin action:** `DELETE /api/users/:id/api-access` ("Revoke AI/API access" in the Users modal) deletes all of a user's tokens and grants.
+- **Removed from a board or project:** access ends on the next tool call.
+
+**UI**
+- User Settings → **AI Assistants** shows the MCP URL with copy, setup guides for Claude, ChatGPT, Claude Code and Cursor, connected apps with Disconnect, and personal tokens (create, shown once, revoke).
+- There's a consent page at `/oauth/consent`. It is exempt from the "set up 2FA" redirect, so a connector authorization isn't interrupted.
+
+**Rate limiting and logging**
+- Rate limit: `MCP_RATE_LIMIT_PER_MIN` (default 120) per token, counted in memory on each server instance.
+- Each tool call is logged with user, token type and ID, result and duration. Arguments aren't logged.
+
+**Dev setup:** `CLIENT_URL` is where the consent page is served from; it defaults to `http://localhost:3000` in development and `BASE_URL` in production.

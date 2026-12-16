@@ -13,6 +13,40 @@ export default {
     common: {
       aboutPlanka: 'About Planka',
       ai: 'AI',
+      aiAssistants: 'AI Assistants',
+      aiAssistantsDescription:
+        'Connect Claude, ChatGPT or other AI assistants to Planka through MCP. They act as you and can only see and change what you can.',
+      appWantsToAccessYourAccount: '{{app}} wants to access your Planka account.',
+      areYouSureYouWantToRevokeApiAccess:
+        'All personal access tokens and connected AI apps of this user will stop working immediately. Are you sure?',
+      connectAiAssistant: 'Connect AI assistant',
+      connectedApps: 'Connected apps',
+      copyYourTokenNow: "Copy your token now. You won't be able to see it again.",
+      lastUsed: 'last used {{date}}',
+      mcpGuideChatGptStep1:
+        'In ChatGPT open Settings → Connectors (enable Developer mode if needed) and create a new connector.',
+      mcpGuideChatGptStep2: 'Paste the MCP server URL above and choose OAuth authentication.',
+      mcpGuideClaudeStep1: 'In Claude open Settings → Connectors → Add custom connector.',
+      mcpGuideClaudeStep2: 'Name it "Planka", paste the MCP server URL above and click Connect.',
+      mcpGuideClaudeStep3: 'Sign in to Planka if asked and click Allow.',
+      mcpGuideCursor: 'Create a token below, then add this to ~/.cursor/mcp.json:',
+      mcpGuideTokenIntro: 'Create a token below, then run:',
+      mcpServerUrl: 'MCP server URL',
+      noConnectedApps: 'No apps connected yet.',
+      oauthOnlyWhatYouCanSee:
+        'It acts as you and can only access projects and boards you can access.',
+      oauthRedirectNotice: 'You will be sent back to {{host}}.',
+      oauthRequestInvalid:
+        'This authorization request is invalid or has expired. Please try connecting again.',
+      oauthScopeRead: 'View your projects, boards, cards, comments and notifications',
+      oauthScopeWrite: 'Create and update cards, comments, tasks, labels and lists',
+      personalAccessTokens: 'Personal access tokens',
+      personalAccessTokensDescription:
+        'For Claude Code, Cursor and scripts. Tokens do not expire; revoke them here when no longer needed. They stop working if your account is removed.',
+      readAndWrite: 'Read & write',
+      readOnly: 'Read only',
+      signedInAs: 'Signed in as {{name}} ({{email}})',
+      tokenNamePlaceholder: 'Token name, e.g. "Claude Code on my laptop"',
       areYouSureYouWantToRemoveAiIntegration:
         'Smart Triage will stop and the stored API key will be deleted. Are you sure?',
       removeAiIntegration_title: 'Remove AI Integration',
@@ -252,6 +286,13 @@ export default {
     },
 
     action: {
+      allow: 'Allow',
+      createToken: 'Create token',
+      deny: 'Deny',
+      disconnect: 'Disconnect',
+      revoke: 'Revoke',
+      revokeApiAccess: 'Revoke AI/API access',
+      revokeApiAccess_title: 'Revoke AI/API Access',
       removeApiKey: 'Remove AI integration',
       replaceApiKey: 'Replace key',
       reviewWithAi: 'Review with AI',

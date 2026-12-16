@@ -26,27 +26,25 @@ module.exports.http = {
      * (This Sails app's routes are handled by the "router" middleware below.)
      *
      */
-    // order: [
-    //   'cookieParser',
-    //   'session',
-    //   'bodyParser',
-    //   'compress',
-    //   'poweredBy',
-    //   'router',
-    //   'www',
-    //   'favicon',
-    // ],
+
+    order: [
+      'mcp',
+      'cookieParser',
+      'session',
+      'bodyParser',
+      'compress',
+      'poweredBy',
+      'router',
+      'www',
+      'favicon',
+    ],
+
     /**
-     *
-     * The body parser that will handle incoming multipart HTTP requests.
-     *
-     * https://sailsjs.com/config/http#?customizing-the-body-parser
-     *
+     * MCP endpoint (`/mcp`) and its OAuth 2.1 authorization server. Runs before the body parser
+     * because the MCP SDK parses request bodies itself. Loaded lazily so Sails globals exist.
      */
-    // bodyParser: (function _configureBodyParser(){
-    //   var skipper = require('skipper');
-    //   var middlewareFn = skipper({ strict: true });
-    //   return middlewareFn;
-    // })(),
+    mcp: (req, res, next) =>
+      // eslint-disable-next-line global-require
+      require('../mcp').middleware(req, res, next),
   },
 };

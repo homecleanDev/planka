@@ -117,6 +117,13 @@ module.exports = {
       }
 
       if (!_.isUndefined(values.password)) {
+        // A password change disconnects OAuth apps (claude.ai, ChatGPT…). Personal access tokens
+        // are kept: they never expire and are managed explicitly by the user.
+        await sails.helpers.apiTokens.revokeAllForUser.with({
+          userId: user.id,
+          includePersonalAccessTokens: false,
+        });
+
         sails.sockets.broadcast(
           `user:${user.id}`,
           'userDelete', // TODO: introduce separate event

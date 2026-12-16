@@ -20,6 +20,11 @@ module.exports = {
         twoFactor: {
           isEmailAvailable: sails.hooks.smtp.isActive(),
         },
+        mcp: sails.config.custom.mcpEnabled
+          ? {
+              url: `${sails.config.custom.baseUrl}/mcp`,
+            }
+          : null,
       },
     };
   },

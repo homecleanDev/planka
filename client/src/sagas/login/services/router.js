@@ -5,12 +5,21 @@ import { authenticateUsingOidcCallback } from './login';
 import selectors from '../../../selectors';
 import ActionTypes from '../../../constants/ActionTypes';
 import Paths from '../../../constants/Paths';
+import { setPostLoginRedirect, takePostLoginRedirect } from '../../../utils/post-login-redirect';
 
 export function* goToLogin() {
   yield put(push(Paths.LOGIN));
 }
 
 export function* goToRoot() {
+  const redirect = takePostLoginRedirect();
+
+  if (redirect) {
+    // Full navigation so the core app boots directly on the requested page
+    window.location.href = redirect;
+    return;
+  }
+
   yield put(push(Paths.ROOT));
 }
 
@@ -27,6 +36,11 @@ export function* handleLocationChange() {
     case Paths.BOARDS:
     case Paths.CARDS:
     case Paths.TWO_FACTOR:
+      yield call(goToLogin);
+
+      break;
+    case Paths.OAUTH_CONSENT:
+      setPostLoginRedirect(`${window.location.pathname}${window.location.search}`);
       yield call(goToLogin);
 
       break;

@@ -12,6 +12,8 @@ import UserEmailEditStep from '../../UserEmailEditStep';
 import UserPasswordEditStep from '../../UserPasswordEditStep';
 import UserGroupsEditStep from '../../UserGroupsEditStep';
 import DeleteStep from '../../DeleteStep';
+import api from '../../../api';
+import { getAccessToken } from '../../../utils/access-token-storage';
 
 import styles from './ActionsStep.module.scss';
 
@@ -22,6 +24,7 @@ const StepTypes = {
   EDIT_PASSWORD: 'EDIT_PASSWORD',
   EDIT_GROUP: 'EDIT_GROUP',
   RESET_TWO_FACTOR: 'RESET_TWO_FACTOR',
+  REVOKE_API_ACCESS: 'REVOKE_API_ACCESS',
   DELETE: 'DELETE',
 };
 
@@ -66,6 +69,20 @@ const ActionsStep = React.memo(
     const handleResetTwoFactorClick = useCallback(() => {
       openStep(StepTypes.RESET_TWO_FACTOR);
     }, [openStep]);
+
+    const handleRevokeApiAccessClick = useCallback(() => {
+      openStep(StepTypes.REVOKE_API_ACCESS);
+    }, [openStep]);
+
+    const handleRevokeApiAccessConfirm = useCallback(async () => {
+      try {
+        await api.revokeUserApiAccess(user.id, {
+          Authorization: `Bearer ${getAccessToken()}`,
+        });
+      } catch {} // eslint-disable-line no-empty
+
+      onClose();
+    }, [user.id, onClose]);
 
     const handleTwoFactorResetConfirm = useCallback(() => {
       onTwoFactorReset();
@@ -150,6 +167,16 @@ const ActionsStep = React.memo(
               onBack={handleBack}
             />
           );
+        case StepTypes.REVOKE_API_ACCESS:
+          return (
+            <DeleteStep
+              title="action.revokeApiAccess"
+              content="common.areYouSureYouWantToRevokeApiAccess"
+              buttonContent="action.revokeApiAccess"
+              onConfirm={handleRevokeApiAccessConfirm}
+              onBack={handleBack}
+            />
+          );
         case StepTypes.DELETE:
           return (
             <DeleteStep
@@ -219,6 +246,11 @@ const ActionsStep = React.memo(
                 context: 'title',
               })}
               {!user.twoFactorMethod && ` (${t('common.notSetUp')})`}
+            </Menu.Item>
+            <Menu.Item className={styles.menuItem} onClick={handleRevokeApiAccessClick}>
+              {t('action.revokeApiAccess', {
+                context: 'title',
+              })}
             </Menu.Item>
             {!user.isDeletionLocked && (
               <Menu.Item className={styles.menuItem} onClick={handleDeleteClick}>

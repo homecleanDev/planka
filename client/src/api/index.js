@@ -19,6 +19,7 @@ import activities from './activities';
 import commentActivities from './comment-activities';
 import notifications from './notifications';
 import aiIntegration from './ai-integration';
+import aiAssistants from './ai-assistants';
 
 export { http, socket };
 
@@ -42,4 +43,5 @@ export default {
   ...commentActivities,
   ...notifications,
   ...aiIntegration,
+  ...aiAssistants,
 };

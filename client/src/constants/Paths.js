@@ -7,6 +7,7 @@ const TWO_FACTOR = `${Config.BASE_PATH}/2fa`;
 const PROJECTS = `${Config.BASE_PATH}/projects/:id`;
 const BOARDS = `${Config.BASE_PATH}/boards/:id`;
 const CARDS = `${Config.BASE_PATH}/cards/:id`;
+const OAUTH_CONSENT = `${Config.BASE_PATH}/oauth/consent`;
 
 export default {
   ROOT,
@@ -16,4 +17,5 @@ export default {
   PROJECTS,
   BOARDS,
   CARDS,
+  OAUTH_CONSENT,
 };

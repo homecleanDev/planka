@@ -38,6 +38,19 @@ module.exports = {
     });
 
     if (user) {
+      // Cut off every way of acting as this user: API tokens, OAuth apps (MCP) and login sessions
+      await sails.helpers.apiTokens.revokeAllForUser(user.id);
+
+      await Session.update({
+        userId: user.id,
+        deletedAt: null,
+      }).set({
+        deletedAt: new Date().toISOString(),
+      });
+
+      sails.sockets.broadcast(`@user:${user.id}`, 'logout');
+      sails.sockets.leaveAll(`@user:${user.id}`);
+
       /* const projectIds = await sails.helpers.users.getManagerProjectIds(user.id);
 
       const userIds = _.union(

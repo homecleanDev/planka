@@ -6,6 +6,23 @@
  * @docs        :: https://sailsjs.com/docs/concepts/extending-sails/hooks
  */
 
+const { getTokenType } = require('../../../utils/api-tokens');
+
+// Account-security and token-management endpoints can only be used with a real login session,
+// never with a personal access token or an OAuth token (prevents privilege escalation).
+const API_TOKEN_BLOCKED_PATHS = [
+  /^\/api\/access-tokens/,
+  /^\/api\/users\/[^/]+\/(password|email|username|impersonate|two-factor|api-access)/,
+  /^\/api\/users\/me\/(two-factor|personal-access-tokens|oauth-grants)/,
+  /^\/api\/personal-access-tokens/,
+  /^\/api\/oauth\//,
+];
+
+// User and group management (create/update/delete users, roles) also needs a login session
+const API_TOKEN_BLOCKED_WRITE_PATHS = [/^\/api\/(users|groups)(\/|$)/];
+
+const READ_METHODS = ['GET', 'HEAD', 'OPTIONS'];
+
 module.exports = function defineCurrentUserHook(sails) {
   const TOKEN_PATTERN = /^Bearer /;
 
@@ -57,6 +74,45 @@ module.exports = function defineCurrentUserHook(sails) {
 
             if (authorizationHeader && TOKEN_PATTERN.test(authorizationHeader)) {
               const accessToken = authorizationHeader.replace(TOKEN_PATTERN, '');
+
+              // Personal access tokens (plk_…) and OAuth access tokens (plka_…)
+              if (getTokenType(accessToken)) {
+                const resolved = await sails.helpers.apiTokens.resolve(accessToken);
+
+                if (resolved && !req.isSocket) {
+                  const path = (req.path || req.url || '').split('?')[0];
+
+                  const isBlocked =
+                    API_TOKEN_BLOCKED_PATHS.some((pattern) => pattern.test(path)) ||
+                    (!READ_METHODS.includes(req.method) &&
+                      API_TOKEN_BLOCKED_WRITE_PATHS.some((pattern) => pattern.test(path)));
+
+                  if (isBlocked) {
+                    return res.status(403).json({
+                      code: 'E_FORBIDDEN',
+                      message: 'This endpoint requires a login session',
+                    });
+                  }
+
+                  if (
+                    !READ_METHODS.includes(req.method) &&
+                    !resolved.scopes.includes(PersonalAccessToken.Scopes.WRITE)
+                  ) {
+                    return res.status(403).json({
+                      code: 'E_FORBIDDEN',
+                      message: 'This token is read-only',
+                    });
+                  }
+
+                  Object.assign(req, {
+                    apiToken: resolved,
+                    currentUser: resolved.user,
+                  });
+                }
+
+                return next();
+              }
+
               const currentUser = await getUser(accessToken);
 
               if (currentUser) {

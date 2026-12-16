@@ -22,6 +22,7 @@ module.exports.policies = {
   'users/impersonate': ['is-authenticated', 'is-admin'],
   'users/delete': ['is-authenticated', 'is-admin'],
   'two-factor/reset': ['is-authenticated', 'is-admin'],
+  'users/revoke-api-access': ['is-authenticated', 'is-admin'],
   'groups/index': ['is-authenticated', 'is-admin'],
   'groups/create': ['is-authenticated', 'is-admin'],
 

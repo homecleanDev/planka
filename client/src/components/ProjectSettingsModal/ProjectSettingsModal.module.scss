@@ -1,0 +1,27 @@
+:global(#app) {
+  .wrapper {
+    width: 960px;
+  }
+
+  @media (max-width: 1006px) {
+    .wrapper {
+      width: 95%;
+    }
+  }
+
+  // Keep tabs on one line; scroll horizontally when the screen is too narrow
+  .tabMenu {
+    // The underline is drawn inside the menu so the active tab's border isn't clipped by overflow
+    border-bottom: none !important;
+    box-shadow: inset 0 -2px 0 rgba(34, 36, 38, 0.15);
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    :global(.item) {
+      flex-shrink: 0;
+      margin-bottom: 0 !important;
+      white-space: nowrap;
+    }
+  }
+}

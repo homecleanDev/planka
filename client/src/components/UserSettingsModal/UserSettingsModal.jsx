@@ -7,6 +7,7 @@ import { Modal, Tab } from 'semantic-ui-react';
 import Paths from '../../constants/Paths';
 import AccountPane from './AccountPane';
 import PreferencesPane from './PreferencesPane';
+import AiAssistantsPane from './AiAssistantsPane';
 import AboutPane from './AboutPane';
 
 const UserSettingsModal = React.memo(
@@ -93,6 +94,10 @@ const UserSettingsModal = React.memo(
             onUpdate={onUpdate}
           />
         ),
+      },
+      {
+        menuItem: t('common.aiAssistants'),
+        render: () => <AiAssistantsPane />,
       },
       {
         menuItem: t('common.aboutPlanka', {

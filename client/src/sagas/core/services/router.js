@@ -94,7 +94,11 @@ export function* handleLocationChange() {
 
   // Two-factor authentication is mandatory: send users without it to the setup page,
   // unless they chose "Set up later" today (or an admin is impersonating them).
-  if (pathsMatch.pattern.path !== Paths.TWO_FACTOR) {
+  // The OAuth consent page is exempt so an MCP connector authorization is not interrupted.
+  if (
+    pathsMatch.pattern.path !== Paths.TWO_FACTOR &&
+    pathsMatch.pattern.path !== Paths.OAUTH_CONSENT
+  ) {
     const currentUser = yield select(selectors.selectCurrentUser);
 
     if (

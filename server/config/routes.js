@@ -36,6 +36,17 @@ module.exports.routes = {
   'POST /api/users/me/two-factor/email': 'two-factor/send-setup-email-code',
   'POST /api/users/me/two-factor/enable': 'two-factor/enable',
   'DELETE /api/users/:id/two-factor': 'two-factor/reset',
+  'DELETE /api/users/:id/api-access': 'users/revoke-api-access',
+
+  'GET /api/users/me/personal-access-tokens': 'personal-access-tokens/index',
+  'POST /api/users/me/personal-access-tokens': 'personal-access-tokens/create',
+  'DELETE /api/personal-access-tokens/:id': 'personal-access-tokens/delete',
+
+  'GET /api/users/me/oauth-grants': 'oauth-grants/index',
+  'DELETE /api/users/me/oauth-grants/:clientId': 'oauth-grants/delete',
+
+  'GET /api/oauth/consent': 'oauth/show-consent',
+  'POST /api/oauth/consent': 'oauth/consent',
 
   'GET /api/groups': 'groups/index',
   'POST /api/groups': 'groups/create',

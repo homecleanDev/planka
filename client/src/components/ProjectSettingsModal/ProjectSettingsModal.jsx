@@ -11,6 +11,8 @@ import ZohoWebhookPane from './ZohoWebhookPane';
 import GenericWebhookPane from './GenericWebhookPane';
 import AiIntegrationPane from './AiIntegrationPane';
 
+import styles from './ProjectSettingsModal.module.scss';
+
 const ProjectSettingsModal = React.memo(
   ({
     name,
@@ -146,12 +148,13 @@ const ProjectSettingsModal = React.memo(
     }
 
     return (
-      <Modal open closeIcon size="small" centered={false} onClose={onClose}>
+      <Modal open closeIcon centered={false} className={styles.wrapper} onClose={onClose}>
         <Modal.Content>
           <Tab
             menu={{
               secondary: true,
               pointing: true,
+              className: styles.tabMenu,
             }}
             panes={panes}
           />

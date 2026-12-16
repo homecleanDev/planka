@@ -1,0 +1,84 @@
+:global(#app) {
+  .wrapper {
+    border: none;
+    box-shadow: none;
+  }
+
+  .description {
+    color: #444444;
+  }
+
+  .hint {
+    color: #6b778c;
+    font-size: 12px;
+  }
+
+  .sectionHeader {
+    margin: 20px 0 8px;
+  }
+
+  .guides {
+    margin-top: 12px;
+  }
+
+  .steps {
+    margin: 0;
+    padding-left: 18px;
+
+    li {
+      margin-bottom: 4px;
+    }
+  }
+
+  .snippet {
+    background: #f5f6f7;
+    border-radius: 3px;
+    font-size: 12px;
+    overflow-x: auto;
+    padding: 8px 10px;
+    white-space: pre;
+  }
+
+  .newToken {
+    margin-bottom: 12px;
+  }
+
+  .createForm {
+    margin: 8px 0 12px;
+  }
+
+  .createRow {
+    margin: 0 !important;
+  }
+
+  .items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .item {
+    align-items: center;
+    background: #f5f6f7;
+    border-radius: 3px;
+    display: flex;
+    gap: 12px;
+    padding: 8px 10px;
+  }
+
+  .itemMain {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .itemName {
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .itemMeta {
+    color: #6b778c;
+    font-size: 12px;
+  }
+}

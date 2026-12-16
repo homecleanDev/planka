@@ -59,6 +59,13 @@ module.exports.custom = {
   smtpPassword: process.env.SMTP_PASSWORD,
   smtpFrom: process.env.SMTP_FROM,
 
+  mcpEnabled: process.env.MCP_ENABLED !== 'false',
+  mcpRateLimitPerMinute: parseInt(process.env.MCP_RATE_LIMIT_PER_MIN, 10) || 120,
+  // Where the web client is served (the OAuth consent page lives there)
+  clientUrl:
+    process.env.CLIENT_URL ||
+    (sails.config.environment === 'production' ? process.env.BASE_URL : 'http://localhost:3000'),
+
   defaultTimezone: process.env.DEFAULT_TIMEZONE || 'UTC',
   remindersEnabled: process.env.REMINDERS_ENABLED !== 'false',
   reminderDueSoonHours: parseInt(process.env.REMINDER_DUE_SOON_HOURS, 10) || 24,
