@@ -17,6 +17,7 @@ const Item = React.memo(
     organization,
     phone,
     isAdmin,
+    twoFactorMethod,
     isLocked,
     isRoleLocked,
     isUsernameLocked,
@@ -66,6 +67,7 @@ const Item = React.memo(
               organization,
               phone,
               isAdmin,
+              twoFactorMethod,
               isLocked,
               isUsernameLocked,
               isDeletionLocked,
@@ -105,6 +107,7 @@ Item.propTypes = {
   organization: PropTypes.string,
   phone: PropTypes.string,
   isAdmin: PropTypes.bool.isRequired,
+  twoFactorMethod: PropTypes.oneOf(['email', 'totp']),
   isLocked: PropTypes.bool.isRequired,
   isRoleLocked: PropTypes.bool.isRequired,
   isUsernameLocked: PropTypes.bool.isRequired,
@@ -134,6 +137,7 @@ Item.defaultProps = {
   avatarUrl: undefined,
   organization: undefined,
   phone: undefined,
+  twoFactorMethod: undefined,
 };
 
 export default Item;

@@ -185,6 +185,7 @@ const UsersModal = React.memo(
                     organization={item.organization}
                     phone={item.phone}
                     isAdmin={item.isAdmin}
+                    twoFactorMethod={item.twoFactorMethod}
                     isLocked={item.isLocked}
                     isRoleLocked={item.isRoleLocked}
                     isUsernameLocked={item.isUsernameLocked}
