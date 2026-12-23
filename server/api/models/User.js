@@ -8,8 +8,6 @@
 const SYSTEM_USER_EMAIL = 'planka-ai@system.local';
 
 const DEFAULT_REMINDER_SETTINGS = {
-  dueSoon: true,
-  overdue: true,
   dailyDigest: true,
 };
 

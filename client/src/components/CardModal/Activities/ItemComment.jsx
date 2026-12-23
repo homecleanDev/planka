@@ -46,6 +46,10 @@ const ItemComment = React.memo(
           <div className={styles.title}>
             <span className={styles.author}>{user.name}</span>
             {user.isSystem && <span className={styles.botBadge}>{t('common.ai')}</span>}
+            {data.via === 'mcp' && (
+              <span className={styles.viaBadge}>{t('common.viaAiAssistant')}</span>
+            )}
+            {data.via === 'api' && <span className={styles.viaBadge}>{t('common.viaApi')}</span>}
             <span className={styles.date}>
               {t(`format:${getDateFormat(createdAt)}`, {
                 postProcess: 'formatDate',

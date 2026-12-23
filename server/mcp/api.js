@@ -23,6 +23,8 @@ const request = (ctx, method, url, data) =>
         headers: {
           authorization: `Bearer ${ctx.token}`,
           'content-type': 'application/json',
+          // Lets controllers label what an AI assistant did (e.g. "via AI assistant" on comments)
+          'x-planka-client': 'mcp',
         },
         data,
       },

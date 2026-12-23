@@ -51,17 +51,21 @@ const NotificationsStep = React.memo(({ items, onDelete, onClose }) => {
           );
         case ActivityTypes.COMMENT_CARD: {
           const commentText = truncate(activity.data.text);
+          const author =
+            activity.data.via === 'mcp'
+              ? `${activity.user.name} (${t('common.viaAiAssistant')})`
+              : activity.user.name;
 
           return (
             <Trans
               i18nKey="common.userLeftNewCommentToCard"
               values={{
-                user: activity.user.name,
+                user: author,
                 comment: commentText,
                 card: card.name,
               }}
             >
-              {activity.user.name}
+              {author}
               {` left a new comment «${commentText}» to `}
               <Link to={Paths.CARDS.replace(':id', card.id)} onClick={onClose}>
                 {card.name}

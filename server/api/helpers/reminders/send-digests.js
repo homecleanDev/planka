@@ -2,15 +2,24 @@ const { formatLocal, zonedLocalToUtc } = require('../../../utils/timezone');
 const { escapeHtml } = require('../../../utils/html');
 
 /**
- * Sends the daily digest email (overdue, due today, due this week) once per day per user, after
- * `REMINDER_DIGEST_HOUR` in `DEFAULT_TIMEZONE`. Users are claimed atomically through
- * `last_digest_sent_at`, so running several server instances is safe.
+ * Sends the daily digest email once per day per user, after `REMINDER_DIGEST_HOUR` in
+ * `DEFAULT_TIMEZONE`. It lists the cards the user is a member of (on boards they can still
+ * access) that are due yesterday, today or tomorrow. No email is sent when there is nothing.
+ *
+ * Users are claimed atomically through `last_digest_sent_at`, so several server instances are safe.
+ * This is the only due-date reminder: there are no per-card reminder notifications.
  */
 
 const NOW_SQL = "timezone('utc', now())";
-const OVERDUE_LOOKBACK_DAYS = 30;
-const UPCOMING_DAYS = 7;
 const MAX_ITEMS_PER_SECTION = 25;
+
+// Start of the local calendar day `offsetDays` away from `localDate` (YYYY-MM-DD), as a UTC Date
+const getDayStart = (localDate, offsetDays, timezone) => {
+  const [year, month, day] = localDate.split('-').map(Number);
+  const shifted = new Date(Date.UTC(year, month - 1, day + offsetDays));
+
+  return zonedLocalToUtc(shifted.toISOString().slice(0, 10), timezone);
+};
 
 const formatDueDate = (date, timezone) => {
   try {
@@ -52,18 +61,16 @@ const buildSection = (title, cards, timezone) => {
   return `<h3 style="margin:16px 0 4px">${escapeHtml(title)} (${cards.length})</h3><ul>${items}</ul>${more}`;
 };
 
-const getUserCards = async (userId, until) => {
+const getUserCards = async (userId, from, until) => {
   const { rows } = await sails.sendNativeQuery(
     `SELECT c.id, c.name, c.due_date, b.name AS board_name
      FROM card c
      JOIN card_membership cm ON cm.card_id = c.id AND cm.user_id = $1
      JOIN board_membership bm ON bm.board_id = c.board_id AND bm.user_id = $1
      JOIN board b ON b.id = c.board_id
-     WHERE c.due_date IS NOT NULL
-       AND c.due_date > ${NOW_SQL} - make_interval(days => $2)
-       AND c.due_date <= $3
+     WHERE c.due_date >= $2 AND c.due_date < $3
      ORDER BY c.due_date`,
-    [userId, OVERDUE_LOOKBACK_DAYS, until],
+    [userId, from, until],
   );
 
   return rows.map((row) => ({
@@ -88,12 +95,10 @@ module.exports = {
       return 0;
     }
 
-    const startOfToday = zonedLocalToUtc(local.date, timezone);
-    const startOfTomorrow = zonedLocalToUtc(
-      formatLocal(new Date(startOfToday.getTime() + 36 * 60 * 60 * 1000), timezone).date,
-      timezone,
-    );
-    const until = new Date(now.getTime() + UPCOMING_DAYS * 24 * 60 * 60 * 1000);
+    const startOfYesterday = getDayStart(local.date, -1, timezone);
+    const startOfToday = getDayStart(local.date, 0, timezone);
+    const startOfTomorrow = getDayStart(local.date, 1, timezone);
+    const startOfDayAfterTomorrow = getDayStart(local.date, 2, timezone);
 
     const { rows } = await sails.sendNativeQuery(
       `UPDATE user_account
@@ -112,19 +117,28 @@ module.exports = {
     for (const user of rows) {
       try {
         // eslint-disable-next-line no-await-in-loop
-        const cards = await getUserCards(String(user.id), until);
-
-        const overdue = cards.filter((card) => new Date(card.dueDate) <= now);
-        const today = cards.filter(
-          (card) => new Date(card.dueDate) > now && new Date(card.dueDate) < startOfTomorrow,
+        const cards = await getUserCards(
+          String(user.id),
+          startOfYesterday,
+          startOfDayAfterTomorrow,
         );
-        const upcoming = cards.filter((card) => new Date(card.dueDate) >= startOfTomorrow);
+
+        const isBetween = (card, from, until) => {
+          const dueDate = new Date(card.dueDate);
+          return dueDate >= from && dueDate < until;
+        };
+
+        const yesterday = cards.filter((card) => isBetween(card, startOfYesterday, startOfToday));
+        const today = cards.filter((card) => isBetween(card, startOfToday, startOfTomorrow));
+        const tomorrow = cards.filter((card) =>
+          isBetween(card, startOfTomorrow, startOfDayAfterTomorrow),
+        );
 
         if (cards.length > 0) {
           const subjectParts = [];
-          if (overdue.length > 0) subjectParts.push(`${overdue.length} overdue`);
+          if (yesterday.length > 0) subjectParts.push(`${yesterday.length} due yesterday`);
           if (today.length > 0) subjectParts.push(`${today.length} due today`);
-          if (upcoming.length > 0) subjectParts.push(`${upcoming.length} due this week`);
+          if (tomorrow.length > 0) subjectParts.push(`${tomorrow.length} due tomorrow`);
 
           // eslint-disable-next-line no-await-in-loop
           await sails.helpers.utils.sendEmail.with({
@@ -132,9 +146,9 @@ module.exports = {
             subject: `Your Planka digest: ${subjectParts.join(', ')}`,
             html: [
               `<p>Good morning ${escapeHtml(user.name)}, here is what needs your attention:</p>`,
-              buildSection('Overdue', overdue, timezone),
+              buildSection('Due yesterday', yesterday, timezone),
               buildSection('Due today', today, timezone),
-              buildSection('Due this week', upcoming, timezone),
+              buildSection('Due tomorrow', tomorrow, timezone),
               '<p style="color:#6b778c;font-size:12px">You can turn off this digest in Planka under Settings &rarr; Preferences.</p>',
             ].join(''),
           });

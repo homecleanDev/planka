@@ -10,7 +10,7 @@ const Errors = {
 const avatarUrlValidator = (value) => _.isNull(value);
 const groupIdsValidator = (value) => _.isArray(value) && _.every(value, _.isString);
 
-const REMINDER_SETTING_KEYS = ['dueSoon', 'overdue', 'dailyDigest'];
+const REMINDER_SETTING_KEYS = ['dailyDigest'];
 
 const reminderSettingsValidator = (value) =>
   _.isPlainObject(value) &&

@@ -1,7 +1,7 @@
 /**
  * reminder-scheduler hook
  *
- * @description :: Periodically sends due-soon / overdue reminders and the daily digest.
+ * @description :: Sends the daily due-date digest email (due yesterday, today and tomorrow).
  *                 Deduplication lives in the database, so several instances can run it.
  */
 
@@ -19,11 +19,10 @@ module.exports = function defineReminderSchedulerHook(sails) {
     isTicking = true;
 
     try {
-      const reminders = await sails.helpers.reminders.sendDueReminders();
       const digests = await sails.helpers.reminders.sendDigests();
 
-      if (reminders > 0 || digests > 0) {
-        sails.log.info(`Reminders: sent ${reminders} due-date reminders and ${digests} digests`);
+      if (digests > 0) {
+        sails.log.info(`Reminders: sent ${digests} daily digests`);
       }
     } catch (error) {
       sails.log.error(`Reminder scheduler error: ${error}`);

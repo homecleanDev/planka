@@ -224,6 +224,7 @@ module.exports = {
         },
         user: currentUser,
         request: this.req,
+        notifySubscribers: !this.req.apiToken,
       })
       .intercept('positionMustBeInValues', () => Errors.POSITION_MUST_BE_PRESENT)
       .intercept('listMustBeInValues', () => Errors.LIST_MUST_BE_PRESENT);

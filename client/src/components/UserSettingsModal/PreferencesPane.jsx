@@ -6,8 +6,6 @@ import { Header, Radio, Tab } from 'semantic-ui-react';
 import styles from './PreferencesPane.module.scss';
 
 const DEFAULT_REMINDER_SETTINGS = {
-  dueSoon: true,
-  overdue: true,
   dailyDigest: true,
 };
 
@@ -53,20 +51,6 @@ const PreferencesPane = React.memo(({ subscribeToOwnCards, reminderSettings, onU
         {t('common.dueDateReminders')}
       </Header>
       <div className={styles.toggles}>
-        <Radio
-          toggle
-          name="dueSoon"
-          checked={currentReminderSettings.dueSoon}
-          label={t('common.notifyMeWhenCardIsDueSoon')}
-          onChange={handleReminderSettingChange}
-        />
-        <Radio
-          toggle
-          name="overdue"
-          checked={currentReminderSettings.overdue}
-          label={t('common.notifyMeWhenCardIsOverdue')}
-          onChange={handleReminderSettingChange}
-        />
         <Radio
           toggle
           name="dailyDigest"

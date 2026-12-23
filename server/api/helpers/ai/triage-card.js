@@ -159,6 +159,7 @@ module.exports = {
         record: freshCard,
         values,
         user: systemUser,
+        notifySubscribers: false,
       });
     }
 

@@ -64,7 +64,10 @@ module.exports = {
     }
 
     const values = {
-      data: _.pick(inputs, ['text']),
+      data: {
+        ..._.omit(action.data, ['text']),
+        ..._.pick(inputs, ['text']),
+      },
     };
 
     action = await sails.helpers.actions.updateOne.with({

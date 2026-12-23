@@ -13,6 +13,8 @@ export default {
     common: {
       aboutPlanka: 'About Planka',
       ai: 'AI',
+      viaAiAssistant: 'via AI assistant',
+      viaApi: 'via API',
       aiAssistants: 'AI Assistants',
       aiAssistantsDescription:
         'Connect Claude, ChatGPT or other AI assistants to Planka through MCP. They act as you and can only see and change what you can.',
@@ -65,14 +67,13 @@ export default {
       customInstructions: 'Custom instructions',
       customInstructionsHint:
         'Optional. For example: "Urgent requests are due the same day by 5pm. Default due date is 3 business days. Label invoices as Billing."',
-      dailyDigestEmail: 'Send me a daily email digest of overdue and upcoming cards',
+      dailyDigestEmail:
+        'Send me a daily email with my cards due yesterday, today and tomorrow (only cards I am a member of)',
       dueDateReminders: 'Due date reminders',
       isDueSoon: 'is due soon',
       isOverdue: 'is overdue',
       moveToMostSuitableColumn: 'Move the card to the most suitable column',
       noTriageRunsYet: 'No cards have been reviewed yet.',
-      notifyMeWhenCardIsDueSoon: 'Notify me when one of my cards is due soon',
-      notifyMeWhenCardIsOverdue: 'Notify me when one of my cards is overdue',
       postSummaryCommentAsPlankaAi: 'Post a summary comment as "Planka AI"',
       recentReviews: 'Recent reviews',
       remindedCardIsDueSoon: 'reminded that this card is due soon',

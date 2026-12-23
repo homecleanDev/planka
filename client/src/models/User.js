@@ -50,8 +50,6 @@ export default class extends BaseModel {
     }),
     reminderSettings: attr({
       getDefault: () => ({
-        dueSoon: true,
-        overdue: true,
         dailyDigest: true,
       }),
     }),

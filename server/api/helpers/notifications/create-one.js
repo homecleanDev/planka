@@ -53,7 +53,8 @@ const buildAndSendEmail = async (user, board, card, action, notifiableUser) => {
       const mentions = await sails.helpers.mentions.getMentions(action.data.text, users);
 
       const isMentioned = mentions.includes(notifiableUser.id);
-      const subjectPrex = isMentioned ? `${user.name} mentioned you in` : `${user.name} left`;
+      const author = action.data.via === 'mcp' ? `${user.name} (via AI assistant)` : user.name;
+      const subjectPrex = isMentioned ? `${author} mentioned you in` : `${author} left`;
 
       emailData = {
         subject: `${subjectPrex} a new comment to ${card.name} on ${board.name}`,

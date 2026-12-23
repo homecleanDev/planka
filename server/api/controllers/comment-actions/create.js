@@ -49,7 +49,13 @@ module.exports = {
       throw Errors.NOT_ENOUGH_RIGHTS;
     }
 
-    const comment = _.pick(inputs, ['text']);
+    const { apiToken } = this.req;
+
+    const comment = {
+      ..._.pick(inputs, ['text']),
+      // Comments written through MCP (AI assistants) or API tokens are labelled in the UI
+      ...(apiToken && { via: apiToken.via }),
+    };
     const values = {
       type: Action.Types.COMMENT_CARD,
       data: comment,
@@ -69,6 +75,8 @@ module.exports = {
       },
       request: this.req,
       notifyUserIds: mentions,
+      // Only explicit @mentions notify people for comments posted by AI assistants / API tokens
+      withSubscriptions: !apiToken,
     });
 
     return {

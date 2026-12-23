@@ -41,6 +41,10 @@ module.exports = {
     request: {
       type: 'ref',
     },
+    notifySubscribers: {
+      type: 'boolean',
+      defaultsTo: true,
+    },
   },
 
   exits: {
@@ -233,6 +237,7 @@ module.exports = {
             },
           },
           board: inputs.board,
+          withSubscriptions: inputs.notifySubscribers,
         });
       }
 

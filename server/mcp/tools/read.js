@@ -440,6 +440,7 @@ module.exports = [
           author: userById[action.userId] ? userById[action.userId].name : null,
           authorId: action.userId,
           text: action.data.text,
+          ...(action.data.via && { via: action.data.via }),
           createdAt: toIso(action.createdAt),
         }));
 

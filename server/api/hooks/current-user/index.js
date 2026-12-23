@@ -105,7 +105,11 @@ module.exports = function defineCurrentUserHook(sails) {
                   }
 
                   Object.assign(req, {
-                    apiToken: resolved,
+                    apiToken: {
+                      ...resolved,
+                      // 'mcp' = an AI assistant through the MCP server, 'api' = scripts and other clients
+                      via: req.headers['x-planka-client'] === 'mcp' ? 'mcp' : 'api',
+                    },
                     currentUser: resolved.user,
                   });
                 }
